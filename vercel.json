@@ -68,6 +68,18 @@
     {
       "src": ".well-known/**",
       "use": "@vercel/static"
+    },
+    {
+      "src": "classic.html",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "silver/**",
+      "use": "@vercel/static"
+    },
+    {
+      "src": "photos/**",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
@@ -98,6 +110,10 @@
     {
       "src": "/",
       "dest": "/index.html"
+    },
+    {
+      "src": "/classic",
+      "dest": "/classic.html"
     },
     {
       "src": "/new-day-one",
@@ -136,4 +152,4 @@
       "dest": "/$1"
     }
   ]
-} 
+}

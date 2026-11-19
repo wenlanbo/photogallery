@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery Sketchbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* A sketchbook: newest round first, older rounds kept below so every idea stays one click away. */
+:root{--bg:#f3f2ee;--surface:#fff;--fg:#1a1816;--mute:#625d55;--line:rgba(26,24,22,.13);--accent:#c0452c;--display:"Familjen Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--surface:#1c1a18;--fg:#ece7de;--mute:#a39b8f;--line:rgba(236,231,222,.14);--accent:#ef7a5e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141311;--surface:#1c1a18;--fg:#ece7de;--mute:#a39b8f;--line:rgba(236,231,222,.14);--accent:#ef7a5e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--display);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:48px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:28px}
+h1{font-size:clamp(38px,5.4vw,72px);line-height:.95;letter-spacing:-.035em;margin:0;font-weight:600;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:52ch}
+.lede strong{color:var(--fg);font-weight:500}
+.tag{font:500 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.toc{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 40px}
+.toc a{font:500 13px var(--mono);color:var(--fg);text-decoration:none;border:1px solid var(--line);padding:9px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.toc a:hover{border-color:var(--fg)}
+.round{font-size:clamp(26px,3vw,36px);letter-spacing:-.02em;font-weight:600;margin:48px 0 6px}
+.roundNote{color:var(--mute);margin:0 0 8px;max-width:70ch}
+.dir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;padding:36px 0;border-top:1px solid var(--line)}
+.shots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-content:start}
+.shots img{display:block;width:100%;height:auto;max-width:100%;border:1px solid var(--line);background:var(--surface)}
+.shots .main{grid-column:1/-1}
+.shots .s{grid-column:span 2}
+.notes h2{font-size:clamp(28px,3vw,40px);line-height:1;letter-spacing:-.025em;margin:8px 0 14px;font-weight:600}
+.notes p{margin:0 0 14px;color:var(--mute)}
+.notes p b{color:var(--fg);font-weight:500}
+.notes dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:18px 0 22px;font-size:15px}
+.notes dt{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:3px}
+.notes dd{margin:0}
+.open{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;min-height:44px}
+.open:hover{background:var(--accent)}
+.open:focus-visible,.toc a:focus-visible,.old a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.alts{border-top:1px solid var(--line);padding-top:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:36px;align-items:start}
+.alts h2{font-size:28px;letter-spacing:-.02em;margin:8px 0 12px;font-weight:600}
+.alts p{color:var(--mute);margin:0 0 14px}
+.alts img{display:block;width:100%;max-width:100%;height:auto;border:1px solid var(--line)}
+.old{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:28px}
+.old a{color:var(--fg);text-decoration:none;display:block}
+.old img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);margin-bottom:10px}
+.old b{font-weight:600}
+.old span{display:block;color:var(--mute);font-size:14px}
+.next{margin-top:48px;padding:28px;border:1px solid var(--line);background:var(--surface)}
+.next h2{margin:0 0 10px;font-size:22px;font-weight:600}
+.next ol{margin:0;padding-left:20px;color:var(--mute)}
+.next li{margin:4px 0}
+.files{font:13px var(--mono);color:var(--mute);margin-top:14px}
+@media (max-width:860px){header,.dir,.alts{grid-template-columns:1fr;gap:20px}.shots .s{grid-column:span 3}.old{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+  <header>
+    <div><span class="tag">Gallery redesign · sketchbook · updated 18 Nov 2026</span><h1>Every idea so far, in one place</h1></div>
+    <p class="lede"><strong>Round 2 goes further: each idea comes from something physical about film.</strong> Round 1 is kept below so you can come back to it. All of these are working prototypes built from 68 of your photos. Pick one, or mix parts from any round.</p>
+  </header>
+  <nav class="toc" aria-label="Sections"><a href="#r2">Round 2 · 3 built + 3 sketched</a><a href="#r1">Round 1 · archive</a><a href="#next">What happens next</a></nav>
+
+  <h2 class="round" id="r2">Round 2: from the darkroom</h2>
+  <p class="roundNote">You asked for more creative designs. Each one now turns a step of making a photograph into the way you browse.</p>
+
+  <section class="dir">
+    <div class="shots">
+      <img class="main" src="preview/r2-darkroom.jpg" alt="Safelight: a red darkroom with a print developing in the tray and prints drying on a line">
+      <img class="s" src="preview/r2-darkroom-lit.jpg" alt="The same room with the light switched on, showing true colour and orange colour negatives">
+      <img class="s" src="preview/r2-darkroom-view.jpg" alt="A dried print opened large">
+      <img class="s" src="preview/r2-darkroom-mob.jpg" alt="Safelight on a phone">
+    </div>
+    <div class="notes">
+      <span class="tag">A · immersive</span>
+      <h2>Safelight</h2>
+      <p><b>The site is a darkroom. Each photo starts as blank paper in the developer tray and comes up as you rock the tray with your cursor. Finished prints get pegged on a drying line.</b></p>
+      <dl>
+        <dt>Try</dt><dd>Move fast over the tray to develop faster · flip the Room light switch (L) to see true colour and orange colour negatives · pick any negative in the strip · click a print on the line</dd>
+        <dt>Feels</dt><dd>Slow, ritual, a bit theatrical. Each photo takes a few seconds to come up.</dd>
+        <dt>Risk</dt><dd>Slower to browse a lot of photos. It would need a quick "contact sheet" view next to it on the real site.</dd>
+      </dl>
+      <a class="open" href="r2-darkroom.html">Open Safelight</a>
+    </div>
+  </section>
+
+  <section class="dir">
+    <div class="shots">
+      <img class="main" src="preview/r2-silver.jpg" alt="Silver: a colour photo drawn from thousands of coloured grains, with a hole where the cursor pushed them aside">
+      <img class="s" src="preview/r2-silver-title.jpg" alt="The name WENLANBO made from grains">
+      <img class="s" src="preview/r2-silver-fix.jpg" alt="Holding down reveals the real photograph">
+      <img class="s" src="preview/r2-silver-mob.jpg" alt="Silver on a phone">
+    </div>
+    <div class="notes">
+      <span class="tag">B · generative</span>
+      <h2>Silver</h2>
+      <p><b>Every photo is drawn from loose grains. Black & white frames use silver grains and colour frames use dye clouds, which is how each kind of film actually works. Your cursor stirs the grains; hold to fix the real print.</b></p>
+      <dl>
+        <dt>Try</dt><dd>Scroll or ← → and the grains fly from one picture to the next · move through the image · hold the mouse (or F) to reveal the print · chapters top right</dd>
+        <dt>Feels</dt><dd>Dark, hypnotic, a little scientific</dd>
+        <dt>Risk</dt><dd>You see the real photo only when you hold. Quiet, low-key frames read faintly as grains.</dd>
+      </dl>
+      <a class="open" href="r2-silver.html">Open Silver</a>
+    </div>
+  </section>
+
+  <section class="dir">
+    <div class="shots">
+      <img class="main" src="preview/r2-joiner.jpg" alt="Joiners: a photo cut into overlapping prints, lining up where the cursor is">
+      <img class="s" src="preview/r2-joiner-next.jpg" alt="The next photograph assembled from prints">
+      <img class="s" src="preview/r2-joiner-wall.jpg" alt="The wall: every photograph as a small joiner">
+      <img class="s" src="preview/r2-joiner-mob.jpg" alt="Joiners on a phone">
+    </div>
+    <div class="notes">
+      <span class="tag">C · playful</span>
+      <h2>Joiners</h2>
+      <p><b>After David Hockney's photo collages. Each photo is a loose stack of its own prints, and they slide into line wherever you look. Drag any print to make your own composition.</b></p>
+      <dl>
+        <dt>Try</dt><dd>Move around the picture · drag pieces · Line it up (space) · Re-cut · Next joiner (→) · scroll down to the wall and hover any photo</dd>
+        <dt>Feels</dt><dd>Warm, handmade, gallery wall, full colour</dd>
+        <dt>Risk</dt><dd>The cuts cross faces. I can bias cuts away from the centre if you like it.</dd>
+      </dl>
+      <a class="open" href="r2-joiner.html">Open Joiners</a>
+    </div>
+  </section>
+
+  <section class="alts">
+    <div>
+      <span class="tag">Round 2 · alternates</span>
+      <h2>Three more, sketched only</h2>
+      <p><b>Tuner</b>: turn a dial through TV static to tune into chapters. <b>Carousel</b>: a slide projector in a dark room, dust in the beam. <b>Ribbon</b>: your rolls as 3D film strips you wind through by scrolling.</p>
+      <a class="open" href="r2-thumbs.html">See round 2 board</a>
+    </div>
+    <img src="preview/r2-thumbs.jpg" alt="Board of six round 2 candidates">
+  </section>
+
+  <h2 class="round" id="r1">Round 1: archive</h2>
+  <p class="roundNote">The first three drafts, still working, so you can compare or borrow parts.</p>
+  <div class="old">
+    <a href="r1-contact-sheet.html"><img src="preview/d1-desk.jpg" alt="" loading="lazy"><b>Contact Sheet</b><span>Film strips, loupe, grease-pencil selects, light table</span></a>
+    <a href="r1-sequence.html"><img src="preview/d2-pair.jpg" alt="" loading="lazy"><b>Sequence</b><span>Sideways photobook with paired spreads</span></a>
+    <a href="r1-big-type.html"><img src="preview/d3-desk.jpg" alt="" loading="lazy"><b>Big Type</b><span>Name cut out of photos, chapters, hover index</span></a>
+    <a href="r1-thumbs.html"><img src="preview/thumbs.jpg" alt="" loading="lazy"><b>Round 1 board</b><span>All six round 1 candidates</span></a>
+  </div>
+
+  <section class="next" id="next">
+    <h2>What happens after you pick</h2>
+    <ol>
+      <li>I build the chosen direction (or mix) with all 123 photos and real loading from your photo API.</li>
+      <li>Two more polish passes on desktop and phone, plus resized web images (your originals are 8–34 MB each).</li>
+      <li>You give me an about line and contact email to replace the placeholders.</li>
+    </ol>
+    <p class="files">Saved in your repo: redesign/design-demos/ (r1-*.html, r2-*.html, sketchbook.html) · notes in redesign/directions-round-1.md and directions-round-2.md</p>
+  </section>
+</div>
+</body></html>

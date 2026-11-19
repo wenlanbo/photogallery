@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wenlanbo — Photographs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#0b0b0b;--wh:#f3f2ee;--g:#8d8c88;--line:rgba(243,242,238,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bk);color:var(--wh);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ar{font-family:Archivo,sans-serif}
+.lbl{font-family:Archivo,sans-serif;font-stretch:100%;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:16px 28px;mix-blend-mode:difference;color:#fff}
+.nav .w{font-family:Archivo;font-weight:900;font-stretch:125%;font-size:22px;letter-spacing:-.02em}
+.nav ul{display:flex;gap:26px;list-style:none}
+.nav a{text-decoration:none;display:inline-block;padding:8px 0}
+.nav a sup{font-size:10px;margin-left:2px;opacity:.7}
+.nav a:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 28px 26px}
+.title{position:relative;line-height:.8;user-select:none}
+.title h1{display:inline-block;font-family:Archivo;font-weight:900;font-stretch:var(--tw,68%);letter-spacing:-.03em;white-space:nowrap;line-height:.78;padding-top:.04em;transition:font-stretch .6s cubic-bezier(.2,.7,.2,1),opacity 1.1s ease;
+  color:transparent;-webkit-background-clip:text;background-clip:text;background-size:cover;background-position:50% 50%}
+.title h1+h1{position:absolute;left:0;top:0}
+.title h1.off{opacity:0}
+.title h1.fallback{color:var(--wh)}
+.herofoot{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:24px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line);align-items:start}
+.herofoot p{color:var(--g);max-width:36ch}
+.herofoot p b{color:var(--wh);font-weight:500}
+.herotop{position:absolute;top:84px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+.manifesto{font-family:Archivo;font-weight:700;font-stretch:100%;font-size:clamp(28px,3.6vw,58px);line-height:.98;letter-spacing:-.025em}
+.manifesto span{color:var(--g)}
+.nowfig{width:min(30vw,440px)}
+.nowfig img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;transition:opacity .6s}
+.nowfig figcaption{margin-top:10px;color:var(--g);display:flex;justify-content:space-between}
+.scrollcue{writing-mode:vertical-rl;color:var(--g)}
+
+/* marquee */
+.marq{background:var(--wh);color:var(--bk);overflow:hidden;white-space:nowrap;border-block:1px solid var(--wh)}
+.marq .in{display:inline-flex;gap:48px;padding:16px 0;animation:mq 38s linear infinite;font-family:Archivo;font-weight:800;font-stretch:112%;font-size:clamp(20px,2.4vw,34px);letter-spacing:-.01em;text-transform:uppercase}
+.marq:hover .in{animation-play-state:paused}
+.marq .in span::after{content:"✳";margin-left:48px;font-weight:400}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* chapters */
+.ch{padding:110px 28px 40px}
+.ch-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:34px;overflow:hidden}
+.ch-head h2{font-family:Archivo;font-weight:850;font-size:clamp(84px,17vw,300px);line-height:.78;letter-spacing:-.04em;text-transform:uppercase;font-stretch:var(--wd,62%);white-space:nowrap}
+.ch-head .count{font-family:Archivo;font-weight:500;font-size:clamp(18px,2vw,30px);margin-top:.4em;color:var(--g)}
+.ch-intro{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin:-10px 0 34px}
+.ch-intro p{grid-column:8/span 4;color:var(--g);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;align-items:start}
+.item{position:relative;cursor:none;overflow:hidden;background:#151515}
+.item img{display:block;width:100%;height:auto;transition:transform .9s cubic-bezier(.2,.7,.2,1),filter .5s}
+.item:hover img{transform:scale(1.035)}
+.grid:hover .item:not(:hover) img{filter:brightness(.55)}
+.item figcaption{display:flex;justify-content:space-between;gap:10px;padding:10px 0 0;color:var(--g);font-size:13px;background:var(--bk)}
+.item figcaption b{color:var(--wh);font-weight:500}
+.item:focus-visible{outline:2px solid var(--wh);outline-offset:3px}
+
+/* index */
+.idx{padding:120px 28px 60px}
+.idx-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--wh);padding-bottom:12px;margin-bottom:0;gap:20px;flex-wrap:wrap}
+.idx-head h2{font-family:Archivo;font-weight:900;font-stretch:125%;font-size:clamp(56px,9vw,150px);line-height:.8;letter-spacing:-.04em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:10px 14px;border:1px solid var(--line);border-radius:999px;min-height:44px}
+.tabs button[aria-pressed="true"]{background:var(--wh);color:var(--bk)}
+.rows{list-style:none}
+.row{display:grid;grid-template-columns:70px 2.4fr .8fr .8fr 120px;gap:18px;padding:14px 0;border-bottom:1px solid var(--line);cursor:none;align-items:baseline;transition:padding .25s,background .25s}
+.row:hover{padding-left:14px;background:rgba(243,242,238,.04)}
+.row .n{font-family:Archivo;font-weight:700;color:var(--g)}
+.row .s{font-family:Archivo;font-weight:800;font-stretch:110%;font-size:22px;text-transform:uppercase;letter-spacing:-.01em}
+.row .m{color:var(--g)}
+.row .d{text-align:right;color:var(--g)}
+.float{position:fixed;left:0;top:0;width:300px;pointer-events:none;z-index:15;opacity:0;transition:opacity .2s;will-change:transform}
+.float img{display:block;width:100%;height:auto}
+.float.on{opacity:1}
+
+/* footer */
+.foot{padding:120px 28px 30px;border-top:1px solid var(--line)}
+.foot a.big{display:block;font-family:Archivo;font-weight:900;font-stretch:125%;font-size:clamp(48px,11vw,190px);line-height:.85;letter-spacing:-.045em;text-decoration:none;transition:font-stretch .5s, letter-spacing .5s}
+.foot a.big:hover{font-stretch:62%;letter-spacing:-.02em}
+.foot .row2{display:flex;justify-content:space-between;margin-top:40px;color:var(--g);flex-wrap:wrap;gap:12px}
+
+/* cursor */
+.cur{position:fixed;left:0;top:0;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;background:var(--wh);color:var(--bk);display:grid;place-items:center;pointer-events:none;z-index:30;transform:scale(0);transition:transform .25s cubic-bezier(.2,.7,.2,1);font-family:Archivo;font-weight:800;font-size:13px;letter-spacing:.08em}
+.cur.on{transform:scale(1)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:var(--bk);z-index:50;display:grid;grid-template-columns:1fr auto;opacity:0;pointer-events:none;transition:opacity .3s}
+.lb.open{opacity:1;pointer-events:auto}
+.lb-stage{display:flex;align-items:center;justify-content:center;padding:70px 40px 40px;min-height:0;height:100vh}
+.lb-stage img{max-width:100%;max-height:100%;display:block}
+.lb-side{width:300px;padding:26px 28px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
+.lb-n{font-family:Archivo;font-weight:900;font-stretch:125%;font-size:84px;line-height:.85;letter-spacing:-.04em}
+.lb-n small{display:block;font-size:20px;color:var(--g);letter-spacing:0;margin-top:8px;font-weight:600}
+.lb-meta{color:var(--g);font-size:14px;line-height:1.6}
+.lb-meta b{color:var(--wh);font-weight:500;display:block;font-family:Archivo;font-size:20px;font-stretch:110%;text-transform:uppercase;margin-bottom:4px}
+.lb-btns{display:flex;gap:8px}
+.lb-btns button{flex:1;height:52px;border:1px solid var(--line)}
+.lb-btns button:hover{background:var(--wh);color:var(--bk)}
+
+@media (max-width:860px){
+  .nav{padding:12px 16px}.nav ul{gap:14px}.nav li:nth-child(n+3):not(:last-child){display:none}
+  .hero{padding:0 16px 20px}
+  .herofoot{grid-template-columns:1fr;gap:10px}.scrollcue{display:none}.herofoot p:nth-child(n+2){display:none}
+  .herotop{top:64px;left:16px;right:16px}.nowfig{display:none}.manifesto{font-size:26px}
+  .ch{padding:80px 16px 24px}
+  .ch-intro p{grid-column:1/-1}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .grid .item{grid-column:span 1!important;margin-top:0!important}
+  .grid .item.wide{grid-column:1/-1!important}
+  .item figcaption span:last-child{display:none}
+  .idx{padding:80px 16px 40px}
+  .row{grid-template-columns:44px 1fr auto;gap:10px}
+  .row .m{display:none}.row .d{font-size:13px}
+  .row .s{font-size:18px}
+  .foot{padding:80px 16px 24px}
+  .lb{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .lb-stage{height:auto;padding:60px 10px 10px}
+  .lb-side{width:auto;border-left:0;border-top:1px solid var(--line);padding:14px 16px 20px;gap:12px}
+  .lb-n{font-size:44px}
+  .cur,.float{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="nav lbl" aria-label="Chapters">
+  <span class="w">W.</span>
+  <ul id="navlist"></ul>
+</nav>
+
+<header class="hero">
+  <div class="herotop">
+    <p class="manifesto">Close, candid,<br>mostly 35mm.<br><span>Mostly friends.</span></p>
+    <figure class="nowfig"><img id="nowBig" alt=""><figcaption class="lbl" id="nowBigTxt"></figcaption></figure>
+  </div>
+  <div class="title" id="title" aria-label="Wenlanbo"><h1 id="t1">WENLANBO</h1><h1 id="t2" class="off" aria-hidden="true">WENLANBO</h1></div>
+  <div class="herofoot">
+    <p><b>Photographs of people, dogs and the city.</b> New York, 2024–2025. Colour negative, Kodak black &amp; white, and a Leica that mostly sees in mono.</p>
+    <p class="lbl" style="color:var(--g)">Move over the name to look closer · click for the next frame</p>
+    <p class="lbl" style="color:var(--g)"><a href="#index">Jump to the index ↓</a></p>
+    <span class="scrollcue lbl">Scroll</span>
+  </div>
+</header>
+
+<div class="marq" aria-hidden="true"><div class="in" id="marq"></div></div>
+
+<main id="chapters"></main>
+
+<section class="idx" id="index">
+  <div class="idx-head"><h2>INDEX</h2><div class="tabs" id="tabs"></div></div>
+  <ul class="rows" id="rows"></ul>
+</section>
+
+<footer class="foot">
+  <span class="lbl" style="color:var(--g)">Portraits, editorial, prints</span>
+  <a class="big" href="mailto:hello@example.com">SAY HELLO</a>
+  <div class="row2 lbl"><span>hello@example.com — placeholder</span><span>© 2026 Wenlanbo</span></div>
+</footer>
+
+<div class="cur" id="cur">VIEW</div>
+<div class="float" id="float"><img alt=""></div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photograph">
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+  <aside class="lb-side">
+    <div class="lb-n" id="lbN"></div>
+    <div class="lb-meta" id="lbMeta"></div>
+    <div class="lb-btns"><button id="lbPrev" aria-label="Previous">←</button><button id="lbClose">CLOSE</button><button id="lbNext" aria-label="Next">→</button></div>
+  </aside>
+</div>
+
+<script src="photos/photos.js"></script>
+<script>
+(()=>{
+const P=window.PHOTOS;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const src=(p,s='l')=>`photos/${s}/${encodeURIComponent(p.id)}.jpg`;
+const when=p=>{if(!p.date)return p.roll?'35mm film':'';const d=new Date(p.date);return `${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`};
+const how=p=>p.roll?(p.roll==='KODAK 400'?`Kodak 400 B&W · frame ${p.frame}`:`Roll ${p.roll} · frame ${p.frame}`):/iPhone/.test(p.source)?'Instax print':[p.source.replace('FUJIFILM','Fujifilm').replace('SONY ILCE-7M4','Sony A7 IV').replace('RICOH GR III','Ricoh GR III'),p.lens&&p.lens.replace(/^50\.0 mm$/,'50mm')].filter(Boolean).join(' · ');
+const CH=[
+ {k:'people',t:'People',intro:'Friends, coworkers, strangers who said yes. Mostly close, mostly 35mm, mostly laughing.'},
+ {k:'dogs',t:'Dogs',intro:'A recurring subject. They never ask to see the back of the camera.'},
+ {k:'city',t:'City',intro:'Looking up a lot. Flatiron, Union Square, cast-iron SoHo, a bridge at golden hour.'},
+ {k:'night',t:'After dark',intro:'Bars, rooftops, the subway. Grain goes up, rules go down.'},
+];
+const order=[]; // flat order for lightbox
+CH.forEach(c=>{c.items=P.filter(p=>p.group===c.k); order.push(...c.items)});
+
+// nav
+document.getElementById('navlist').innerHTML=CH.map(c=>`<li><a href="#ch-${c.k}">${c.t}<sup>${c.items.length}</sup></a></li>`).join('')+`<li><a href="#index">Index</a></li>`;
+
+// hero: name filled with photographs
+const t1=document.getElementById('t1'),t2=document.getElementById('t2'),title=document.getElementById('title');
+const heroPool=['84190010','L1001665','84190003','L1001088','84200006','featherweight-07','DSC00616','84200004','L1001744','_DSF0246'].map(id=>P.find(p=>p.id===id)).filter(Boolean);
+const fit=()=>{const mob=innerWidth<860;const txt=mob?'WEN<br>LAN<br>BO':'WENLANBO';if(t1.innerHTML!==txt){t1.innerHTML=t2.innerHTML=txt}
+  t1.style.fontSize='100px';const w=t1.getBoundingClientRect().width;const target=title.clientWidth;let fs=100*target/w;
+  fs=Math.min(fs,mob?(innerHeight-330)/(0.78*3):(innerHeight-300)/0.8);t1.style.fontSize=t2.style.fontSize=fs+'px'};
+let hi=0,front=t1,back=t2;
+const setBg=(el,p)=>{el.style.backgroundImage=`url("${src(p)}")`};
+const nowBig=document.getElementById('nowBig'),nowTxt=document.getElementById('nowBigTxt');
+const setNow=p=>{nowBig.src=src(p);nowTxt.innerHTML=`<span>${how(p)}</span><span>${String(hi+1).padStart(2,'0')} / ${heroPool.length}</span>`};
+setBg(t1,heroPool[0]);setNow(heroPool[0]);
+const preload=i=>{const im=new Image();im.src=src(heroPool[i%heroPool.length])};preload(1);
+const cycle=()=>{hi=(hi+1)%heroPool.length;preload(hi+1);setBg(back,heroPool[hi]);back.classList.remove('off');front.classList.add('off');[front,back]=[back,front];setNow(heroPool[hi])};
+let cyc=setInterval(cycle,2800);
+title.addEventListener('pointermove',e=>{const r=title.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  [t1,t2].forEach(el=>{el.style.backgroundPosition=`${x}% ${y}%`;el.style.backgroundSize='160%'})});
+title.addEventListener('pointerleave',()=>[t1,t2].forEach(el=>{el.style.backgroundPosition='50% 50%';el.style.backgroundSize='cover'}));
+title.addEventListener('click',()=>{clearInterval(cyc);cycle();cyc=setInterval(cycle,2800)});
+// guard: if background-clip:text unsupported show solid
+if(!CSS.supports('background-clip','text')&&!CSS.supports('-webkit-background-clip','text'))[t1,t2].forEach(e=>e.classList.add('fallback'));
+
+// marquee (real sources only)
+const srcs=['35mm colour negative','Rolls 8419 & 8420','Kodak 400 black & white','Leica M11-P','Summilux 35mm f/1.4','Fujifilm X-T30','Sony A7 IV','Ricoh GR III','Instax'];
+document.getElementById('marq').innerHTML=[...srcs,...srcs].map(s=>`<span>${s}</span>`).join('');
+
+// chapters with an asymmetric 12-col rhythm
+const RHYTHM=[[1,7,0],[8,5,120],[2,4,0],[6,3,80],[9,4,-40],[1,12,0,'wide'],[3,5,0],[8,4,160],[1,4,0],[5,4,60],[9,4,0],[2,6,0],[8,5,-60]];
+const ch=document.getElementById('chapters');
+ch.innerHTML=CH.map(c=>`<section class="ch" id="ch-${c.k}"><div class="ch-head"><h2>${c.t}</h2><span class="count">(${String(c.items.length).padStart(2,'0')})</span></div>
+  <div class="ch-intro"><p>${c.intro}</p></div>
+  <div class="grid">${c.items.map((p,i)=>{let [s,w,mt,cls]=RHYTHM[i%RHYTHM.length];if(p.h>p.w&&w>6){w=5}
+    if(cls==='wide'&&p.h>p.w){s=4;w=5;cls=''}
+    return `<figure class="item ${cls||''}" tabindex="0" data-i="${order.indexOf(p)}" style="grid-column:${s}/span ${w};margin-top:${mt}px"><img src="${src(p,w>6?'l':'s')}" alt="${c.t} — ${p.source}" loading="lazy" width="${p.w}" height="${p.h}"><figcaption><b>${String(order.indexOf(p)+1).padStart(2,'0')}</b><span>${how(p)}</span><span>${when(p)}</span></figcaption></figure>`}).join('')}</div></section>`).join('');
+
+// scroll-driven width axis on chapter titles
+const heads=[...document.querySelectorAll('.ch-head h2')];
+const onScroll=()=>{const vh=innerHeight;heads.forEach(h=>{const r=h.getBoundingClientRect();let t=1-(r.top/vh);t=Math.min(1,Math.max(0,t*1.4-.15));h.style.setProperty('--wd',(62+63*t).toFixed(1)+'%')})};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+// index rows
+const tabs=[['all','All'],['people','People'],['dogs','Dogs'],['city','City'],['night','After dark']];let tab='all';
+const rows=document.getElementById('rows');
+const drawRows=()=>{document.getElementById('tabs').innerHTML=tabs.map(([k,l])=>`<button class="lbl" data-k="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
+  rows.innerHTML=order.map((p,i)=>tab!=='all'&&p.group!==tab?'':`<li class="row" tabindex="0" data-i="${i}"><span class="n">${String(i+1).padStart(2,'0')}</span><span class="s">${how(p)}</span><span class="m">${CH.find(c=>c.k===p.group).t}</span><span class="m">${p.tone==='bw'?'Black & white':'Colour'}</span><span class="d">${when(p)}</span></li>`).join('')};
+drawRows();
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.k;drawRows()});
+
+// cursor + floating preview
+const cur=document.getElementById('cur'),fl=document.getElementById('float'),flImg=fl.querySelector('img');
+let mx=0,my=0,fx=0,fy=0;
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;cur.style.translate=`${mx}px ${my}px`;
+  const it=e.target.closest&&e.target.closest('.item');cur.classList.toggle('on',!!it);
+  const row=e.target.closest&&e.target.closest('.row');
+  if(row){const p=order[row.dataset.i];const s=src(p,'s');if(flImg.dataset.s!==s){flImg.src=s;flImg.dataset.s=s}fl.classList.add('on')}else fl.classList.remove('on');});
+(function tick(){fx+=(mx-fx)*.14;fy+=(my-fy)*.14;fl.style.transform=`translate(${fx+28}px,${fy-120}px) rotate(${Math.max(-6,Math.min(6,(mx-fx)*.05))}deg)`;requestAnimationFrame(tick)})();
+
+// lightbox
+const lb=document.getElementById('lb'),lbImg=document.getElementById('lbImg');let at=0;
+const show=i=>{at=(i+order.length)%order.length;const p=order[at];lbImg.src=src(p);lbImg.alt=`${p.group} — ${p.source}`;
+  document.getElementById('lbN').innerHTML=`${String(at+1).padStart(2,'0')}<small>of ${order.length}</small>`;
+  document.getElementById('lbMeta').innerHTML=`<b>${CH.find(c=>c.k===p.group).t}</b>${how(p)}<br>${p.tone==='bw'?'Black & white':'Colour'} · ${when(p)}`};
+const open=i=>{show(i);lb.classList.add('open');cur.classList.remove('on');fl.classList.remove('on');document.body.style.overflow='hidden'};
+const close=()=>{lb.classList.remove('open');document.body.style.overflow=''};
+document.addEventListener('click',e=>{const t=e.target.closest('.item,.row');if(t)open(+t.dataset.i)});
+document.addEventListener('keydown',e=>{if(lb.classList.contains('open')){if(e.key==='Escape')close();if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1);return}
+  const t=e.target.closest&&e.target.closest('.item,.row');if(t&&e.key==='Enter')open(+t.dataset.i)});
+document.getElementById('lbClose').onclick=close;document.getElementById('lbPrev').onclick=()=>show(at-1);document.getElementById('lbNext').onclick=()=>show(at+1);
+document.getElementById('lbStage').onclick=e=>{if(e.target.id==='lbStage')close()};
+let sx=null;lb.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+lb.addEventListener('touchend',e=>{if(sx==null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)show(at+(d<0?1:-1));sx=null});
+
+document.fonts.ready.then(fit);addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>

@@ -1,62 +1,75 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>W's Photo Gallery</title>
-    <link rel="icon" type="image/png" href="icons/wenlanbo.png">
-    <link rel="shortcut icon" type="image/png" href="icons/wenlanbo.png">
-    <link rel="apple-touch-icon" href="icons/wenlanbo.png">
-    <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Wenlanbo · Photographs</title>
+  <meta name="description" content="Photographs of people, dogs and the city by Wenlanbo, drawn in grains.">
+  <meta name="theme-color" content="#0a0a09">
+  <link rel="icon" type="image/png" href="icons/wenlanbo.png">
+  <link rel="apple-touch-icon" href="icons/wenlanbo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <link rel="preload" href="photos/photos.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="silver/silver.css">
 </head>
 <body>
-    <header class="header">
-        <div class="container">
-            <h1 class="title">Foto by Wenlanbo</h1>
-            <p class="subtitle">The website is slow, it is developing...</p>
+  <canvas id="cv" aria-label="Photograph, drawn in grains"></canvas>
+  <img id="fix" alt="">
 
-        </div>
-    </header>
+  <header class="ui brand">
+    <h1><button id="home" aria-label="Wenlanbo, back to the start">Wenlanbo</button></h1>
+    <nav aria-label="Site">
+      <button data-panel="#index" aria-pressed="false">Index</button>
+      <button data-panel="#about" aria-pressed="false">About</button>
+    </nav>
+  </header>
 
-    <main class="main">
-        <div class="container">
-            <div class="gallery" id="gallery">
-                <!-- Photos will be dynamically loaded here -->
-            </div>
-            <div class="loading" id="loading">
-                <div class="spinner"></div>
-                <p>Loading photos...</p>
-            </div>
-        </div>
-    </main>
+  <nav class="ui tabs" id="tabs" aria-label="Chapters"></nav>
+  <div class="ui cap" id="cap" aria-live="polite"></div>
 
-    <!-- Modal for full-size photo -->
-    <div class="modal" id="modal">
-        <div class="modal-content">
-            <button class="close-btn" id="closeModal">
-                <i class="fas fa-times"></i>
-            </button>
-            <img class="modal-image" id="modalImage" src="" alt="">
-            <div class="modal-nav">
-                <button class="nav-btn prev-btn" id="prevBtn">
-                    <i class="fas fa-chevron-left"></i>
-                </button>
-                <button class="nav-btn next-btn" id="nextBtn">
-                    <i class="fas fa-chevron-right"></i>
-                </button>
-            </div>
-        </div>
+  <div class="ui tools">
+    <div class="iso" id="iso" role="group" aria-label="Grain (film speed)">
+      <span>Grain</span>
+      <button data-iso="100" aria-pressed="false" title="Fine grain">100</button>
+      <button data-iso="400" aria-pressed="true" title="Normal grain">400</button>
+      <button data-iso="3200" aria-pressed="false" title="Coarse grain">3200</button>
     </div>
+    <button class="printBtn" id="printBtn" aria-pressed="false">Print</button>
+    <div class="count" id="count"></div>
+    <div class="keys"><kbd>scroll</kbd> or <kbd>← →</kbd> next frame<br><kbd>move</kbd> to stir the grains<br><kbd>hold</kbd> or <kbd>F</kbd> to see the print · <kbd>O</kbd> original · <kbd>I</kbd> index</div>
+  </div>
 
-    <!-- Footer with copyright -->
-    <footer class="footer">
-        <div class="container">
-            <p class="copyright">© 2025 Wenlanbo. All rights reserved.</p>
-        </div>
-    </footer>
+  <nav class="scale" id="scale" aria-label="All frames"></nav>
+  <div class="tip" id="tip" aria-hidden="true"></div>
+  <div class="hint" id="hint" aria-hidden="true">scroll to develop ↓</div>
 
-    <script src="script.js"></script>
+  <aside class="panel" id="index" aria-label="Index of all photographs">
+    <div class="bar"><b>Index</b><button class="close">Close (Esc)</button></div>
+    <div id="sheets"></div>
+  </aside>
+
+  <aside class="panel about" id="about" aria-label="About">
+    <div class="bar"><b>Wenlanbo</b><button class="close">Close (Esc)</button></div>
+    <h2>About</h2>
+    <p><b>Wenlanbo photographs people, dogs and the city, mostly close and candid.</b></p>
+    <p>On this site every picture is drawn from loose grains, the way film is. Black &amp; white film is silver; colour film is clouds of dye. Move through a picture to stir it. Hold to see the print.</p>
+    <dl id="facts"></dl>
+    <p>Contact</p>
+    <a class="mail" href="mailto:w@enlan.bo">w@enlan.bo</a>
+    <p style="margin-top:28px"><a href="classic.html">Classic gallery</a></p>
+  </aside>
+
+  <div class="viewer loading" id="viewer" role="dialog" aria-modal="true" aria-label="Original photograph" hidden>
+    <img id="vimg" alt="" draggable="false">
+    <div class="vbar">
+      <span id="vinfo"></span>
+      <span class="vtools"><span id="vzoom">100%</span><button id="vfit">Fit (0)</button><a id="vopen" target="_blank" rel="noopener">Open file</a><button id="vclose">Close (Esc)</button></span>
+    </div>
+  </div>
+
+  <noscript><div class="fallback">This site draws photographs with JavaScript. The <a href="classic.html">classic gallery</a> works without it.</div></noscript>
+  <script src="silver/silver.js"></script>
 </body>
-</html> 
+</html>
