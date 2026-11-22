@@ -42,3 +42,6 @@ coverage/
 # Vercel
 .vercel .env.vercel
 .vercel
+
+# Full-size originals: kept locally and on Cloudflare R2 (npm run originals), not in git
+images/

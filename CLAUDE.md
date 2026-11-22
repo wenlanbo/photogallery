@@ -7,7 +7,7 @@ Personal photography portfolio: people, dogs, New York; part film, mostly Leica 
 - `classic.html`, `script.js`, `styles.css`: the old grid gallery, served at `/classic`. Leave it working.
 - `server.js`: Express server for local dev (`npm start`, port 3000) and Vercel. `/api/photos` lists Vercel Blob uploads (folder `photo-gallery`) or falls back to a hard-coded list.
 - `frame*.html`, `api/frame*.js`, `MiniKitApp.jsx`, `farcaster.json`, `.well-known/`: Farcaster frame / Base mini-app. Unrelated to the homepage.
-- `images/`: the original photos (8–34 MB each, about 2 GB committed to git). Excluded from Vercel deploys by `.vercelignore`.
+- `images/`: the original photos (3–34 MB each, about 2.9 GB). Git-ignored since 2026-11-22 (older commits still contain the first 123). They live on the user's computer (source folder `D:\Film website`) and on R2. Excluded from Vercel deploys by `.vercelignore`. On a fresh clone `images/` is empty. `npm run photos` needs it, so copy the originals back first.
 - `photos/`: generated, committed web copies. `l/` is 1600px, `s/` is 480px. `photos.json` is the manifest the site reads.
 - `photos/groups.json`: hand-edited chapter per original file (people, dogs, city, night, still). A value can also be an object, `{chapter, source, film}`, to override metadata.
 - `scripts/build-photos.mjs` (`npm run photos`): rebuilds `photos/` from `images/` (needs the sharp and exifr devDependencies). With `ORIGINALS_URL` set in `.env`, it adds `original`, `ow`, `oh` and `mb` per photo.
@@ -20,7 +20,7 @@ Personal photography portfolio: people, dogs, New York; part film, mostly Leica 
 
 ## Adding photos
 Full routine (the user may send a Windows folder path; read it from WSL as `/mnt/c/...`):
-1. Copy the JPGs into `images/`. Ask before overwriting a file with the same name, and ask whether old photos should go when re-uploading the whole gallery. HEIC/RAW aren't handled; convert to JPG first.
+1. Copy the JPGs into `images/`. Ask before overwriting a file with the same name, and ask whether old photos should go when re-uploading the whole gallery. HEIC/RAW/PNG/BMP aren't handled by the scripts; convert to JPG first (sharp reads PNG; BMP needs a small decoder, as sharp can't read it).
 2. `npm run originals` uploads new or changed originals to R2 (digital first, then film).
 3. `npm run photos` makes web copies and the manifest. It only links originals recorded in `scripts/originals-uploaded.json`, so it never links a missing file.
 4. Sort new photos into chapters by looking at them, confirm with the user, and re-run `npm run photos`.
@@ -53,16 +53,17 @@ Photos in Blob but not in the manifest appear under "Recently added" via `/api/p
 - Check visual changes with screenshots at 1440×900 and 390×844, over http. Expect a 404 for `/api/photos` when testing without the server.
 - Commit only when asked. The user works on `main`; branch first.
 
-## Status (2026-11-19)
+## Status (2026-11-22)
 - Done:
   - Silver homepage built.
   - The classic gallery kept at `/classic`.
   - The photo pipeline set up.
-  - All 123 originals uploaded to R2, and all 123 linked in `photos.json`.
+  - 273 photos (177 film), all with originals on R2 and linked in `photos.json`.
+  - 2026-11-22: added 150 film scans from `D:\Film website`. PNG/BMP files were converted to JPG; `bg.m4a` was left for later (the user may want background audio).
   - Work committed on the branch `silver-redesign`.
 - Open questions for the user:
   - Their own About statement.
   - Confirm the Kodak film stock.
-  - Whether to stop committing `images/` (about 2 GB, not needed now that originals are on R2), and whether to purge it from git history (destructive, needs a force-push).
+  - Whether to purge `images/` from git history to shrink the repo (destructive, needs a force-push).
   - Whether to move enlan.bo's DNS to Cloudflare for `photos.enlan.bo`.
-- Next: the user will send a Windows folder of new photos to add (see Adding photos).
+- Next: possibly background audio (`bg.m4a`), and the open questions above.

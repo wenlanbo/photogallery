@@ -11,7 +11,7 @@
 
 ### Adding or replacing photos
 
-1. Put the original JPGs in `images/` (delete any you no longer want).
+1. Put the original JPGs in `images/` (delete any you no longer want). `images/` isn't committed to git; originals are kept on your computer and on R2.
 2. Run `npm run photos`. It makes web copies, reads camera, lens and date from the files, detects black & white, and spots film scans by the lab scanner in their metadata (Noritsu, Frontier, Pakon, Epson, and others). It removes web copies of deleted originals and only re-encodes new or changed files.
 3. Read what it prints. It lists photos that aren't in `photos/groups.json` yet (they default to People) and photos it couldn't identify.
 4. Give those photos a chapter in `photos/groups.json` and run `npm run photos` again. A value can be `"dogs"`, or an object when the metadata isn't enough:
