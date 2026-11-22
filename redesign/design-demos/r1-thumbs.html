@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Six candidates</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=EB+Garamond:ital@0;1&family=Familjen+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d8d3;font:13px/1.4 "JetBrains Mono",monospace;color:#222;padding:28px}
+h1{font:700 22px "Familjen Grotesk";margin-bottom:18px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:26px}
+.cell{width:100%;aspect-ratio:16/10;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.lab{margin-top:8px;display:flex;justify-content:space-between}
+.lab b{font-weight:700}
+.pick{color:#b2361f}
+img{display:block;object-fit:cover}
+/* 1 contact */
+.c1{background:#161412;color:#ece6da;padding:18px}
+.c1 h3{font:600 34px/0.95 "Familjen Grotesk";letter-spacing:-.03em;margin:22px 0 14px}.c1 h3 em{font-style:normal;color:#e2a23b}
+.c1 .rn{font:700 22px "JetBrains Mono";color:#e2a23b}
+.c1 .strip{display:flex;background:#0a0908;padding:12px 3px;margin-top:6px;gap:3px;position:relative}
+.c1 .strip img{width:20%;aspect-ratio:3/2}
+.c1 .ring{position:absolute;left:39%;top:2px;width:22%;height:92%;border:2.5px solid #e0402e;border-radius:50%;transform:rotate(-4deg)}
+.c1 .tape{display:inline-block;background:#e2d6ba;color:#2a241c;padding:3px 8px;font-size:12px;transform:rotate(-2deg)}
+/* 2 sequence */
+.c2{background:#f1f0ec;display:grid;grid-template-columns:1fr 1fr}
+.c2 .l{position:relative;border-right:1px solid rgba(0,0,0,.12)}
+.c2 .l img{position:absolute;inset:0;width:100%;height:100%}
+.c2 .r{position:relative}
+.c2 .r img{position:absolute;right:12%;bottom:22%;width:26%;aspect-ratio:3/2}
+.c2 .r i{position:absolute;right:12%;bottom:10%;font:italic 13px "EB Garamond"}
+/* 3 big type */
+.c3{background:#0b0b0b;color:#f3f2ee;padding:14px}
+.c3 .bt{position:absolute;left:14px;right:14px;bottom:44px;font:900 98px/0.78 Archivo;font-stretch:68%;letter-spacing:-.03em;color:transparent;background:url(photos/l/84190010.jpg) center/cover;-webkit-background-clip:text;background-clip:text;white-space:nowrap}
+.c3 p{font:700 22px/0.98 Archivo;letter-spacing:-.02em}.c3 p span{color:#8d8c88}
+.c3 img{position:absolute;right:14px;top:14px;width:36%;aspect-ratio:3/2}
+.c3 .ft{position:absolute;left:14px;right:14px;bottom:12px;border-top:1px solid #333;padding-top:8px;font:500 12px Archivo;letter-spacing:.08em;color:#8d8c88}
+/* 4 loose prints (Hattori) */
+.c4{background:#e9e4da}
+.c4 .pr{position:absolute;background:#fff;padding:6px 6px 18px;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.c4 .pr img{width:100%;aspect-ratio:3/2}
+.c4 .t{position:absolute;left:24px;top:22px;font:900 54px/0.85 Archivo;font-stretch:125%;color:#2e3cff;letter-spacing:-.04em;transform:rotate(-3deg);mix-blend-mode:multiply}
+.c4 .t2{position:absolute;right:20px;bottom:14px;font:700 13px "Familjen Grotesk";color:#2e3cff}
+/* 5 hover index */
+.c5{background:#efefea;color:#121212;padding:16px 18px}
+.c5 .row{display:flex;justify-content:space-between;border-bottom:1px solid #121212;padding:6px 0;font:800 24px/1 Archivo;font-stretch:110%;text-transform:uppercase}
+.c5 .row span{font:500 12px "JetBrains Mono";align-self:center}
+.c5 .row.on{font-style:italic;padding-left:12px}
+.c5 img{position:absolute;left:46%;top:78px;width:34%;aspect-ratio:3/2;transform:rotate(-3deg);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+/* 6 pixel side-scroller */
+.c6{background:linear-gradient(#1b1f3b 0 55%,#2c2f55 55% 70%,#3a3a3a 70%);font-family:Silkscreen,monospace;color:#fff}
+.c6 .hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;font-size:12px}
+.c6 .bld{position:absolute;bottom:30%;background:#111428;border:3px solid #000}
+.c6 .bld img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);image-rendering:pixelated;border:3px solid #ffd23f}
+.c6 .walker{position:absolute;bottom:30%;left:46%;width:18px;height:30px;background:#ffd23f;box-shadow:0 -12px 0 -3px #f2c08f}
+.c6 .msg{position:absolute;left:12px;right:12px;bottom:10px;border:3px solid #fff;background:#000;padding:6px 8px;font-size:12px}
+</style></head><body>
+<h1>Six candidates: three built in full (red), three alternates</h1>
+<div class="board">
+ <div><div class="cell c1" data-thumb="1"><span class="tape">W. — New York — 68 of 123 frames</span><h3>Every roll,<br>frame by <em>frame.</em></h3><span class="rn">8419</span>
+   <div class="strip"><img src="photos/s/84190003.jpg" alt=""><img src="photos/s/84190007.jpg" alt=""><img src="photos/s/84190010.jpg" alt=""><img src="photos/s/84190014.jpg" alt=""><img src="photos/s/84190016.jpg" alt=""><span class="ring"></span></div></div>
+   <div class="lab"><span><b class="pick">#3 → dir-1 · Contact Sheet</b></span><span>Magnum Contact Sheets</span></div></div>
+ <div><div class="cell c2" data-thumb="2"><div class="l"><img src="photos/s/84190003.jpg" alt=""></div><div class="r"><img src="photos/s/L1000111.jpg" alt=""><i>February 2025</i></div></div>
+   <div class="lab"><span><b class="pick">#1 → dir-2 · Sequence</b></span><span>Irma Boom</span></div></div>
+ <div><div class="cell c3" data-thumb="3"><p>Close, candid,<br>mostly 35mm.<br><span>Mostly friends.</span></p><img src="photos/s/L1001665.jpg" alt=""><div class="bt">WENLANBO</div><div class="ft">PHOTOGRAPHS OF PEOPLE, DOGS AND THE CITY</div></div>
+   <div class="lab"><span><b class="pick">#6 → dir-3 · Big Type</b></span><span>Roulette east #5 (adapted)</span></div></div>
+ <div><div class="cell c4" data-thumb="4"><div class="pr" style="left:44%;top:12%;width:34%;transform:rotate(6deg)"><img src="photos/s/84200004.jpg" alt=""></div><div class="pr" style="left:8%;top:38%;width:30%;transform:rotate(-8deg)"><img src="photos/s/L1001088.jpg" alt=""></div><div class="pr" style="left:58%;top:50%;width:30%;transform:rotate(-3deg)"><img src="photos/s/84200021.jpg" alt=""></div><div class="pr" style="left:30%;top:58%;width:24%;transform:rotate(11deg)"><img src="photos/s/L1000198.jpg" alt=""></div><div class="t">LOOSE<br>PRINTS</div><div class="t2">drag · shuffle · stack</div></div>
+   <div class="lab"><span><b>#2 · Loose Prints</b> (alternate)</span><span>Hattori Kazunari</span></div></div>
+ <div><div class="cell c5" data-thumb="5"><div class="row"><b>Rooftop, 8419</b><span>01</span></div><div class="row on"><b>Kodak 400 portraits</b><span>02</span></div><div class="row"><b>Dogs of the office</b><span>03</span></div><div class="row"><b>Manhattan Bridge</b><span>04</span></div><div class="row"><b>After dark</b><span>05</span></div><div class="row"><b>Union Square</b><span>06</span></div><img src="photos/s/kodak_400_bw_30933_91046_201634_000252590002.jpg" alt=""></div>
+   <div class="lab"><span><b>#4 · Hover Index</b> (alternate)</span><span>studio-portfolio pattern</span></div></div>
+ <div><div class="cell c6" data-thumb="6"><div class="hud"><span>LEVEL 2 · DOGS</span><span>FRAMES 10</span></div><div class="bld" style="left:4%;width:30%;height:44%"><img src="photos/s/84190016.jpg" alt=""></div><div class="bld" style="left:58%;width:36%;height:50%"><img src="photos/s/L1001404.jpg" alt=""></div><div class="walker"></div><div class="msg">▶ WALK RIGHT TO SEE THE NEXT DOG</div></div>
+   <div class="lab"><span><b>#5 · Side-scroller</b> (alternate)</span><span>Roulette web #9</span></div></div>
+</div>
+</body></html>

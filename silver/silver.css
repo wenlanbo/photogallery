@@ -1,0 +1,123 @@
+/* Silver: every photograph is drawn from loose grains. Silver for black & white, dye for colour.
+   The page is one dark field; type is small and technical so the grains carry the work. */
+:root{
+  --bg:#0a0a09;--fg:#ebe8e1;--dim:#a19d94;--faint:#4a4843;--panel:rgba(10,10,9,.9);
+  --m:"Martian Mono",ui-monospace,monospace;--d:"Big Shoulders Display",Impact,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:300 13px/1.6 var(--m);overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#fix{position:fixed;opacity:0;pointer-events:none;transition:opacity .45s;object-fit:cover;z-index:1}
+#fix.on{opacity:1}
+
+.ui{position:fixed;z-index:3}
+.brand{top:22px;left:26px}
+.brand h1{font:900 24px/1 var(--d);letter-spacing:.04em;text-transform:uppercase}
+.brand h1 button{font:inherit;letter-spacing:inherit}
+.brand nav{display:flex;gap:14px;margin-top:6px;color:var(--dim)}
+.brand nav button,.brand nav a{color:var(--dim);text-decoration:none;padding:4px 0;min-height:32px}
+.brand nav button:hover,.brand nav a:hover,.brand nav [aria-pressed=true]{color:var(--fg)}
+
+.tabs{top:22px;right:84px;display:flex;gap:2px}
+.tabs button{padding:8px 10px;color:var(--dim);min-height:40px}
+.tabs button:hover{color:var(--fg)}
+.tabs button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -1px 0 var(--fg)}
+
+.cap{left:26px;bottom:24px;max-width:52ch;pointer-events:none}
+.cap .n{font:900 76px/.8 var(--d);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cap .n small{font-size:.35em;color:var(--dim);letter-spacing:.02em;margin-left:6px}
+.cap .t{font:400 14px var(--m);margin-top:12px}
+.cap .s{color:var(--dim)}
+.cap .k{font:400 12px var(--m);color:var(--dim);margin-top:6px}
+.cap .k i{font-style:normal;color:var(--fg)}
+.cap .lede{font:400 15px/1.55 var(--m);max-width:40ch}
+
+.tools{right:84px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;color:var(--dim)}
+.iso{display:flex;align-items:center;gap:2px}
+.iso span{margin-right:6px}
+.iso button{padding:6px 8px;color:var(--dim);min-height:36px}
+.iso button[aria-pressed=true]{color:var(--bg);background:var(--fg)}
+.count{font-variant-numeric:tabular-nums}
+.keys{text-align:right}
+.keys kbd{font:inherit;color:var(--fg)}
+.printBtn{border:1px solid var(--faint);padding:8px 12px;min-height:40px;display:none}
+.printBtn[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+
+.scale{position:fixed;right:26px;top:84px;bottom:84px;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;width:44px}
+.scale button{flex:1 1 0;max-height:8px;min-height:2px;width:14px;position:relative}
+.scale button:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--faint)}
+.scale button.ch{width:24px}
+.scale button.ch:before{background:var(--dim)}
+.scale button.on{width:40px}
+.scale button.on:before{background:var(--fg)}
+.scale button:hover:before{background:var(--fg)}
+.tip{position:fixed;z-index:6;pointer-events:none;font:400 12px var(--m);background:var(--fg);color:var(--bg);padding:3px 7px;opacity:0;transition:opacity .15s;white-space:nowrap}
+
+.hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;color:var(--dim);transition:opacity .6s;pointer-events:none}
+.hint.gone{opacity:0}
+
+/* index: a contact sheet that lets the grains preview whatever you point at */
+.panel{position:fixed;z-index:5;top:0;bottom:0;left:0;width:min(760px,60vw);background:var(--panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow-y:auto;padding:0 26px 40px;transform:translateX(-102%);transition:transform .45s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--faint) transparent}
+.panel.on{transform:none}
+.panel h2{font:900 44px/.9 var(--d);text-transform:uppercase;letter-spacing:.01em;margin:26px 0 12px;display:flex;align-items:baseline;gap:10px}
+.panel h2:first-of-type{margin-top:4px}
+.panel h2 small{font:400 12px var(--m);color:var(--dim);letter-spacing:0}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.sheet button{position:relative;aspect-ratio:1;overflow:hidden;background:#151513}
+.sheet img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(1) brightness(.75);transition:filter .25s}
+.sheet button:hover img,.sheet button:focus-visible img,.sheet button.on img{filter:none}
+.sheet button.on{outline:1px solid var(--fg);outline-offset:2px}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px 0 14px;margin-bottom:8px;background:linear-gradient(#0a0a09 75%,transparent)}
+.bar b{font:900 24px/1 var(--d);letter-spacing:.04em;text-transform:uppercase}
+.close{padding:8px 10px;color:var(--dim);min-height:40px}
+.close:hover{color:var(--fg)}
+
+.about{left:auto;right:0;width:min(520px,92vw);transform:translateX(102%);font:400 14px/1.7 var(--m)}
+.about h2{font-size:64px}
+.about p{margin:0 0 16px;color:var(--dim);max-width:48ch}
+.about p b{color:var(--fg);font-weight:400}
+.about dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:22px 0;font-size:13px}
+.about dt{color:var(--dim)}
+.about .mail{display:inline-block;font:900 34px/1 var(--d);text-transform:uppercase;letter-spacing:.02em;margin-top:8px;text-decoration:none;border-bottom:2px solid var(--fg)}
+
+.cap .origBtn{pointer-events:auto;margin-top:12px;border:1px solid var(--faint);padding:7px 12px;min-height:40px;font:400 12px var(--m);color:var(--fg)}
+.cap .origBtn:hover{background:var(--fg);color:var(--bg)}
+/* original viewer: the full-size file, zoom and pan */
+.viewer{position:fixed;inset:0;z-index:8;background:#050505;overflow:hidden;cursor:grab;touch-action:none}
+.viewer:active{cursor:grabbing}
+.viewer[hidden]{display:none}
+.viewer img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-drag:none}
+.viewer.loading img{filter:blur(.6px)}
+.vbar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 26px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,5,5,.92) 45%);color:var(--dim);cursor:auto}
+.vtools{display:flex;align-items:center;gap:6px}
+.vtools button,.vtools a{padding:8px 10px;min-height:40px;color:var(--fg);text-decoration:none;display:inline-flex;align-items:center}
+.vtools button:hover,.vtools a:hover{background:var(--fg);color:var(--bg)}
+#vzoom{font-variant-numeric:tabular-nums;margin-right:6px}
+.viewer.loading #vinfo:after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;background:var(--fg);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (max-width:760px){.vbar{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#vzoom,#vfit{display:none}}
+.fallback{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);z-index:2}
+
+@media (max-width:760px){
+  .brand{top:14px;left:16px}
+  .tabs{top:auto;bottom:0;left:0;right:0;justify-content:space-between;padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 40%);overflow-x:auto}
+  .tabs button{font-size:12px;padding:8px 6px;white-space:nowrap}
+  .cap{left:16px;right:16px;bottom:calc(60px + env(safe-area-inset-bottom))}
+  .cap .n{font-size:54px}
+  .tools{top:16px;right:16px;bottom:auto}
+  .keys,.count,.scale{display:none}
+  .iso span{display:none}
+  .printBtn{display:block}
+  .tools{flex-direction:row-reverse;align-items:center}
+  .hint{bottom:calc(170px + env(safe-area-inset-bottom))}
+  .panel{width:100vw;padding:0 16px 40px}
+  .sheet{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+}
+@media (hover:none){.printBtn{display:block}.keys{display:none}}
+body.noPhoto .printBtn{display:none}
+@media (prefers-reduced-motion:reduce){.panel,#fix{transition:none}}

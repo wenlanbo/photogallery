@@ -1,5 +1,44 @@
 # W's Photo Gallery
 
+## Silver (the homepage)
+
+`index.html` draws every photograph from loose grains: silver for black & white, dye for colour. Move through a picture to stir it, hold (or press F) to see the print, press I for the index. The old grid gallery lives at `/classic`.
+
+- `silver/silver.js`, `silver/silver.css`: the site
+- `photos/photos.json`: metadata for every photo (camera, lens, date, roll/frame, chapter)
+- `photos/l/` (1600px) and `photos/s/` (480px): web copies of `images/`
+- `photos/groups.json`: which chapter each photo belongs to (people, dogs, city, night, still). Anything not listed is people.
+
+### Adding or replacing photos
+
+1. Put the original JPGs in `images/` (delete any you no longer want). `images/` isn't committed to git; originals are kept on your computer and on R2.
+2. Run `npm run photos`. It makes web copies, reads camera, lens and date from the files, detects black & white, and spots film scans by the lab scanner in their metadata (Noritsu, Frontier, Pakon, Epson, and others). It removes web copies of deleted originals and only re-encodes new or changed files.
+3. Read what it prints. It lists photos that aren't in `photos/groups.json` yet (they default to People) and photos it couldn't identify.
+4. Give those photos a chapter in `photos/groups.json` and run `npm run photos` again. A value can be `"dogs"`, or an object when the metadata isn't enough:
+   - `{ "chapter": "people", "source": "Instax print" }` for a phone snapshot of a print
+   - `{ "chapter": "city", "film": "Kodak Portra 400" }` to name the film stock
+   - `{ "film": false }` for a scan that isn't film
+5. Commit `photos/` (the web copies and `photos.json`) and deploy.
+
+Photos uploaded to Vercel Blob but missing from the manifest still show up under "Recently added", via `/api/photos`. They load the full-size original, though, so step 2 is the better route.
+
+### Originals (full resolution)
+
+Visitors can open any photo's full-size original: the **Original** button under the caption, or the O key. It opens a viewer with zoom (scroll, pinch, double-click) and an "Open file" link. Originals are too big for Vercel, so they live on Cloudflare R2, which has 10 GB free storage and no download fees. Vercel only serves the site and the small web copies.
+
+Setup (done): bucket `wenlanbo-originals` on Cloudflare account `2bc75580…`, public at `https://pub-367905ef1bbf44d3a8e8c2c783a59d26.r2.dev/` (Cloudflare's r2.dev address, rate-limited but fine for a portfolio). `.env` holds `R2_ACCOUNT_ID`, `R2_BUCKET` and `ORIGINALS_URL` and is git-ignored.
+- Uploads go through the Cloudflare CLI. If it says you're not logged in, run `npx wrangler@4 login`.
+- To use your own domain (e.g. `photos.enlan.bo`), its DNS must move to Cloudflare (it's at OnlyDomains now). Then connect it in R2 → bucket → Settings → Custom Domains, change `ORIGINALS_URL`, and run `npm run photos`.
+
+Each time you add photos:
+1. `npm run originals` uploads new or changed originals (`-- --dry` to preview). It remembers uploads in `scripts/originals-uploaded.json`.
+2. `npm run photos` adds the original's link, size and dimensions to `photos.json`.
+3. Commit and deploy as usual.
+
+Without `ORIGINALS_URL`, the site simply has no Original button.
+
+---
+
 A beautiful, responsive photo gallery website with infinite scroll, modal view, and dynamic grid layout.
 
 ## Features

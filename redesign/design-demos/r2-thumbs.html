@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Round 2 candidates</title>
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@700;900&family=Martian+Mono:wght@400&family=VT323&family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#cfcfca;font:13px/1.4 "Martian Mono",monospace;color:#222;padding:28px}
+h1{font:900 30px "Darker Grotesque";margin-bottom:18px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:26px}
+.cell{width:100%;aspect-ratio:16/10;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);background:#111}
+.cell>img.full{width:100%;height:100%;object-fit:cover;display:block}
+.lab{margin-top:8px;display:flex;justify-content:space-between;gap:10px}
+.pick{color:#b2361f}
+/* tuner */
+.t{background:#16130f;color:#efe2c4}
+.t .scr{position:absolute;left:5%;top:8%;width:58%;height:70%;border-radius:18px;overflow:hidden;background:#000}
+.t .scr img{width:100%;height:100%;object-fit:cover;filter:contrast(1.1) saturate(.8)}
+.t .scr:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px),radial-gradient(transparent 50%,rgba(0,0,0,.6));mix-blend-mode:multiply}
+.t .scr .rgb{position:absolute;inset:0;background:url(photos/s/L1001712.jpg) center/cover;mix-blend-mode:screen;opacity:.35;transform:translateX(6px);filter:hue-rotate(90deg)}
+.t .dial{position:absolute;right:6%;top:14%;width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#3a332a,#1b1712);box-shadow:inset 0 0 0 3px #6d5e45}
+.t .dial:after{content:"";position:absolute;left:50%;top:8%;width:3px;height:40%;background:#e4a33a;transform-origin:50% 105%;transform:rotate(38deg)}
+.t .band{position:absolute;left:5%;right:5%;bottom:8%;height:9%;border-top:1px solid #6d5e45;display:flex;justify-content:space-between;font:20px VT323;padding-top:4px}
+.t .band b{color:#e4a33a;font-weight:400}
+/* projector */
+.p{background:#060606}
+.p .beam{position:absolute;left:-10%;top:30%;width:60%;height:40%;background:linear-gradient(90deg,rgba(255,240,210,.25),rgba(255,240,210,.04));clip-path:polygon(0 45%,100% 0,100% 100%,0 55%)}
+.p .slide{position:absolute;left:42%;top:12%;width:52%;aspect-ratio:3/2;transform:perspective(600px) rotateY(-9deg);box-shadow:0 0 60px rgba(255,236,200,.18)}
+.p .slide img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.05)}
+.p .tray{position:absolute;left:6%;bottom:8%;width:30%;aspect-ratio:1;border-radius:50%;border:10px dotted #2b2b2b;box-shadow:0 0 0 4px #1a1a1a}
+.p .cap{position:absolute;right:6%;bottom:8%;font:italic 500 22px "Cormorant Garamond";color:#d8cfbd}
+/* ribbon */
+.r{background:radial-gradient(circle at 60% 40%,#262b33,#0b0d10)}
+.r .strip{position:absolute;display:flex;gap:6px;padding:12px 8px;background:#120e0a;transform-style:preserve-3d}
+.r .strip img{height:78px;aspect-ratio:3/2;object-fit:cover}
+.r .s1{left:-4%;top:16%;transform:perspective(700px) rotateY(32deg) rotateZ(-8deg)}
+.r .s2{left:28%;top:48%;transform:perspective(700px) rotateY(-28deg) rotateZ(6deg)}
+.r .strip:before,.r .strip:after{content:"";position:absolute;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#e7e2d6 0 6px,transparent 6px 14px)}
+.r .strip:before{top:3px}.r .strip:after{bottom:3px}
+.r .h{position:absolute;left:5%;bottom:7%;font:900 34px/0.9 "Darker Grotesque";color:#e9e5dc}
+</style></head><body>
+<h1>Round 2: six candidates, three built (red)</h1>
+<div class="board">
+  <div><div class="cell"><img class="full" src="preview/r2-darkroom.jpg" alt=""></div><div class="lab"><b class="pick">A · Safelight (darkroom)</b><span>best-designer logic</span></div></div>
+  <div><div class="cell"><img class="full" src="preview/r2-silver.jpg" alt=""></div><div class="lab"><b class="pick">B · Silver (grains)</b><span>generative / data-as-image</span></div></div>
+  <div><div class="cell"><img class="full" src="preview/r2-joiner.jpg" alt=""></div><div class="lab"><b class="pick">C · Joiners (collage)</b><span>David Hockney's photo joiners</span></div></div>
+  <div><div class="cell t"><div class="scr"><img src="photos/s/L1001712.jpg" alt=""><div class="rgb"></div></div><div class="dial"></div><div class="band"><span>PEOPLE</span><span>DOGS</span><b>▲ CITY 8420</b><span>AFTER DARK</span></div></div><div class="lab"><b>D · Tuner</b> (alternate)<span>turn a dial through static</span></div></div>
+  <div><div class="cell p"><div class="beam"></div><div class="slide"><img src="photos/s/84200006.jpg" alt=""></div><div class="tray"></div><div class="cap">Roll 8420, slide 6</div></div><div class="lab"><b>E · Carousel</b> (alternate)<span>slide projector in a dark room</span></div></div>
+  <div><div class="cell r"><div class="strip s1"><img src="photos/s/84190003.jpg" alt=""><img src="photos/s/84190007.jpg" alt=""><img src="photos/s/84190010.jpg" alt=""><img src="photos/s/84190014.jpg" alt=""></div><div class="strip s2"><img src="photos/s/84200001.jpg" alt=""><img src="photos/s/84200004.jpg" alt=""><img src="photos/s/84200021.jpg" alt=""><img src="photos/s/84200030.jpg" alt=""></div><div class="h">Wind<br>the roll</div></div><div class="lab"><b>F · Ribbon</b> (alternate)<span>3D film strip you scroll through</span></div></div>
+</div>
+</body></html>

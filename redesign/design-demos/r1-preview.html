@@ -1,0 +1,139 @@
+<title>Wenlanbo Gallery Redesign</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: a darkroom review table. Three direction cards stacked, each a screenshot strip + notes + one link. */
+:root{
+  --bg:#f3f2ee; --surface:#ffffff; --fg:#1a1816; --mute:#625d55; --line:rgba(26,24,22,.13); --accent:#c0452c;
+  --display:"Familjen Grotesk",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141311;--surface:#1c1a18;--fg:#ece7de;--mute:#a39b8f;--line:rgba(236,231,222,.14);--accent:#ef7a5e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141311;--surface:#1c1a18;--fg:#ece7de;--mute:#a39b8f;--line:rgba(236,231,222,.14);--accent:#ef7a5e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--display);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:48px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:56px}
+h1{font-size:clamp(38px,5.4vw,72px);line-height:.95;letter-spacing:-.035em;margin:0;font-weight:600;text-wrap:balance}
+.lede{color:var(--mute);margin:0;max-width:52ch}
+.lede strong{color:var(--fg);font-weight:500}
+.tag{font:500 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.dir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px;padding:36px 0;border-top:1px solid var(--line)}
+.shots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-content:start}
+.shots img{display:block;width:100%;height:auto;max-width:100%;border:1px solid var(--line);background:var(--surface)}
+.shots .main{grid-column:1/-1}
+.shots .s{grid-column:span 2}
+.shots .mob{grid-column:span 2;grid-row:span 2}
+.notes h2{font-size:clamp(28px,3vw,40px);line-height:1;letter-spacing:-.025em;margin:8px 0 14px;font-weight:600}
+.notes p{margin:0 0 14px;color:var(--mute)}
+.notes p b{color:var(--fg);font-weight:500}
+.notes dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:18px 0 22px;font-size:15px}
+.notes dt{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding-top:3px}
+.notes dd{margin:0}
+.open{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:600;min-height:44px}
+.open:hover{background:var(--accent)}
+.open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.alts{border-top:1px solid var(--line);padding-top:36px;margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:36px;align-items:start}
+.alts h2{font-size:28px;letter-spacing:-.02em;margin:8px 0 12px;font-weight:600}
+.alts p{color:var(--mute);margin:0 0 14px}
+.alts img{display:block;width:100%;max-width:100%;height:auto;border:1px solid var(--line)}
+.next{margin-top:48px;padding:28px;border:1px solid var(--line);background:var(--surface)}
+.next h2{margin:0 0 10px;font-size:22px;font-weight:600}
+.next ol{margin:0;padding-left:20px;color:var(--mute)}
+.next li{margin:4px 0}
+@media (max-width:860px){
+  header,.dir,.alts{grid-template-columns:1fr;gap:20px}
+  .shots .s{grid-column:span 3}
+  .shots .mob{grid-column:span 3;grid-row:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <span class="tag">Gallery redesign · first drafts · 18 Nov 2026</span>
+      <h1>Three ways to show your photographs</h1>
+    </div>
+    <p class="lede"><strong>Each one is a working prototype built from 68 of your own photos and their real camera, roll and frame data.</strong> Open each, click around, try it on your phone. Then tell me which one to build out, or which parts to combine.</p>
+  </header>
+
+  <section class="dir">
+    <div class="shots">
+      <img class="main" src="preview/d1-desk.jpg" alt="Contact Sheet direction: dark sheet with film strips, a loupe magnifying one frame">
+      <img class="s" src="preview/d1-light.jpg" alt="Light table mode with sprocket holes lit from behind">
+      <img class="s" src="preview/d1-print.jpg" alt="A frame opened as a print with roll and frame caption">
+      <img class="s" src="preview/d1-mob.jpg" alt="Contact Sheet on a phone">
+    </div>
+    <div class="notes">
+      <span class="tag">Direction 1 · bold</span>
+      <h2>Contact Sheet</h2>
+      <p><b>Your filenames already are roll and frame numbers (8419 / 0003), so the site lays the work out the way a photographer first sees it: on the sheet.</b></p>
+      <dl>
+        <dt>Source</dt><dd>Magnum's <i>Contact Sheets</i> book and the darkroom light table</dd>
+        <dt>Try</dt><dd>Hover a frame for the 2.6× loupe · click to print it big · press C to circle a select · switch on Light table · filter Dogs / Mono / Selects</dd>
+        <dt>Feels</dt><dd>Hands-on, nerdy about film, dark and warm</dd>
+      </dl>
+      <a class="open" href="r1-contact-sheet.html">Open Contact Sheet</a>
+    </div>
+  </section>
+
+  <section class="dir">
+    <div class="shots">
+      <img class="main" src="preview/d2-pair.jpg" alt="Sequence direction: a spread pairing a Kodak black and white portrait with a colour negative portrait">
+      <img class="s" src="preview/d2-desk.jpg" alt="Cover spread with the name and one small photo">
+      <img class="s" src="preview/d2-stack.jpg" alt="A spread with two small photos on the left and a large portrait on the right">
+      <img class="s" src="preview/d2-mob.jpg" alt="Sequence on a phone, spreads stacked vertically">
+    </div>
+    <div class="notes">
+      <span class="tag">Direction 2 · quiet</span>
+      <h2>Sequence</h2>
+      <p><b>A photobook that moves sideways. Photos are paired so they rhyme (a B&amp;W film portrait against a colour one, day skyline against night skyline) and the scale jumps between spreads.</b></p>
+      <dl>
+        <dt>Source</dt><dd>Irma Boom's photobook sequencing</dd>
+        <dt>Try</dt><dd>Scroll, drag or use ← → to turn spreads · hover the strip at the bottom to preview · switch edits: Dogs, Black &amp; white, Colour film, After dark · Index</dd>
+        <dt>Feels</dt><dd>Calm, gallery-like, lets single pictures breathe</dd>
+      </dl>
+      <a class="open" href="r1-sequence.html">Open Sequence</a>
+    </div>
+  </section>
+
+  <section class="dir">
+    <div class="shots">
+      <img class="main" src="preview/d3-desk.jpg" alt="Big Type direction: the name WENLANBO filled with a photograph on black">
+      <img class="s" src="preview/d3-chapter.jpg" alt="Chapter opener DOGS in very large type">
+      <img class="s" src="preview/d3-index.jpg" alt="Index list with a photo floating under the cursor">
+      <img class="s" src="preview/d3-mob.jpg" alt="Big Type on a phone, name stacked over three lines">
+    </div>
+    <div class="notes">
+      <span class="tag">Direction 3 · loud</span>
+      <h2>Big Type</h2>
+      <p><b>Your name, cut out of your photographs. Four chapters (People, Dogs, City, After dark) open with headlines that stretch wider as you scroll, then an index where the photo follows your cursor.</b></p>
+      <dl>
+        <dt>Source</dt><dd>Experimental type poster (random style pick), adapted to Latin type</dd>
+        <dt>Try</dt><dd>Move over the name to look closer, click it for the next photo · scroll a chapter title · hover rows in the Index</dd>
+        <dt>Feels</dt><dd>Confident, editorial, poster-like</dd>
+      </dl>
+      <a class="open" href="r1-big-type.html">Open Big Type</a>
+    </div>
+  </section>
+
+  <section class="alts">
+    <div>
+      <span class="tag">Alternates</span>
+      <h2>Three more I sketched</h2>
+      <p>Loose Prints (drag photos around a table), Hover Index (a type list where photos float up), and a pixel-game side-scroller. If one of these appeals more, I can build it out instead.</p>
+      <a class="open" href="r1-thumbs.html">See all six sketches</a>
+    </div>
+    <img src="preview/thumbs.jpg" alt="Six thumbnail sketches: Contact Sheet, Sequence, Big Type, Loose Prints, Hover Index, Side-scroller">
+  </section>
+
+  <section class="next">
+    <h2>What happens after you pick</h2>
+    <ol>
+      <li>I build the chosen direction out with all 123 photos and real loading from your /images API.</li>
+      <li>Two more polish passes on desktop and phone, plus resized web images (your originals are 8–34 MB each).</li>
+      <li>You give me an about line and contact email to replace the placeholders.</li>
+    </ol>
+  </section>
+</div>

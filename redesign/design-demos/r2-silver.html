@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silver · Wenlanbo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="photos/photos.js"></script><script src="r2-common.js"></script>
+<style>
+/* Every photograph is drawn from loose grains: silver for black & white, dye for colour. Your cursor pushes the emulsion around; holding down fixes the print. */
+:root{--bg:#0a0a09;--fg:#ebe8e1;--dim:#a19d94;--m:"Martian Mono",ui-monospace,monospace;--d:"Big Shoulders Display",Impact,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:300 13px/1.55 var(--m);overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:1px solid var(--fg);outline-offset:3px}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#fix{position:fixed;opacity:0;pointer-events:none;transition:opacity .45s;object-fit:cover}
+#fix.on{opacity:1}
+.ui{position:fixed;z-index:3;pointer-events:none}
+.ui>*{pointer-events:auto}
+.tl{top:22px;left:26px}
+.tl b{font:900 24px/1 var(--d);letter-spacing:.04em;text-transform:uppercase;display:block}
+.tl span{color:var(--dim)}
+.tr{top:22px;right:76px;display:flex;gap:4px}
+.tr button{padding:8px 10px;color:var(--dim);min-height:40px}
+.tr button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -1px 0 var(--fg)}
+.bl{left:26px;bottom:24px;max-width:46ch}
+.bl .n{font:900 76px/.8 var(--d);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.bl .n small{font-size:.35em;color:var(--dim);letter-spacing:.02em;margin-left:6px}
+.bl .t{font:400 14px var(--m);margin-top:12px}
+.bl .s{color:var(--dim)}
+.br{right:76px;bottom:24px;text-align:right;color:var(--dim);max-width:30ch}
+.br kbd{font:inherit;color:var(--fg)}
+.scale{position:fixed;right:26px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.scale button{width:14px;height:3px;padding:3.5px 0;background-clip:content-box;background-color:#4a4843;box-sizing:content-box}
+.scale button.ch{width:26px}
+.scale button.on{background-color:var(--fg);width:38px}
+.scale button:hover{background-color:var(--dim)}
+.tip{position:fixed;z-index:4;pointer-events:none;font:400 12px var(--m);background:var(--fg);color:var(--bg);padding:3px 7px;opacity:0;transition:opacity .15s;white-space:nowrap}
+.hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:3;color:var(--dim);transition:opacity .6s;text-align:center}
+.hint.gone{opacity:0}
+.mode{font:400 12px var(--m);color:var(--dim);margin-top:6px}
+.mode i{font-style:normal;color:var(--fg)}
+@media (max-width:760px){
+  .tl{top:14px;left:16px}.tr{top:52px;left:10px;right:auto}.tr button{padding:8px 7px;font-size:12px}
+  .bl{left:16px;bottom:18px;right:16px}.bl .n{font-size:54px}
+  .br,.scale{display:none}.hint{bottom:auto;top:46%}
+}
+</style></head><body>
+<canvas id="cv" aria-label="The current photograph, drawn in grains"></canvas>
+<img id="fix" alt="">
+<div class="ui tl"><b>Wenlanbo</b><span>photographs, in grains</span></div>
+<nav class="ui tr" id="tabs" aria-label="Chapters"></nav>
+<div class="ui bl" id="cap" aria-live="polite"></div>
+<div class="ui br"><kbd>scroll</kbd> or <kbd>← →</kbd> next frame<br><kbd>move</kbd> to stir the grains<br><kbd>hold</kbd> or <kbd>F</kbd> to fix the print</div>
+<nav class="scale" id="scale" aria-label="All frames"></nav>
+<div class="tip" id="tip"></div>
+<div class="hint" id="hint">scroll to develop ↓</div>
+<script>
+const P=window.PHOTOS, cv=document.getElementById('cv'), cx=cv.getContext('2d');
+const order=['people','dogs','city','night'].flatMap(g=>P.filter(p=>p.group===g));
+let list=order, idx=-1, W_=0,H_=0,dpr=1, N=0;
+let X,Y,VX,VY,TX,TY,C; // particle state, C = colour bucket
+let buckets=[], palette=[], rect={x:0,y:0,w:0,h:0};
+const mob=matchMedia('(max-width:760px)').matches;
+function size(){dpr=Math.min(devicePixelRatio||1,1.5);W_=innerWidth;H_=innerHeight;cv.width=W_*dpr;cv.height=H_*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.round(Math.min(42000,Math.max(14000,W_*H_*.032)));
+  if(n!==N){N=n;X=new Float32Array(N);Y=new Float32Array(N);VX=new Float32Array(N);VY=new Float32Array(N);TX=new Float32Array(N);TY=new Float32Array(N);C=new Uint8Array(N);
+    for(let i=0;i<N;i++){X[i]=Math.random()*W_;Y[i]=Math.random()*H_}}}
+size();
+// sample a source (canvas) into N target points; acceptance ∝ luminance (bright areas collect more silver)
+function sample(src,sw,sh,dx,dy,dw,dh,colour){
+  const o=document.createElement('canvas');o.width=sw;o.height=sh;const oc=o.getContext('2d',{willReadFrequently:true});oc.drawImage(src,0,0,sw,sh);
+  const d=oc.getImageData(0,0,sw,sh).data;palette=[];const key={};
+  // auto levels: stretch 3rd–99th percentile so low-key frames still hold a picture
+  const hist=new Uint32Array(256);for(let j=0;j<d.length;j+=4)hist[(.3*d[j]+.59*d[j+1]+.11*d[j+2])|0]++;
+  const tot=d.length/4;let acc=0,lo=0,hi=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc<tot*.03)lo=v;if(acc<tot*.99)hi=v}hi=Math.max(hi,lo+30);
+  let k=0,guard=0;
+  while(k<N&&guard<N*40){guard++;const px=Math.random()*sw|0,py=Math.random()*sh|0,j=(py*sw+px)*4;
+    const r=d[j],g=d[j+1],b=d[j+2],L=Math.min(1,Math.max(0,((.3*r+.59*g+.11*b)-lo)/(hi-lo)));
+    if(Math.random()>Math.pow(L,1.15)*.96+.01)continue;
+    TX[k]=dx+(px+Math.random())/sw*dw;TY[k]=dy+(py+Math.random())/sh*dh;
+    let q; if(colour){const s=1.25;const R=Math.min(255,(r-L*255)*s+L*255),G=Math.min(255,(g-L*255)*s+L*255),B=Math.min(255,(b-L*255)*s+L*255);q=`${R>>5},${G>>5},${B>>5}`}else q='s';
+    if(!(q in key)){key[q]=palette.length;palette.push(q==='s'?'rgba(236,232,224,.6)':(()=>{const[a,b2,c]=q.split(',').map(v=>(+v*32+16)|0);return `rgba(${Math.max(a,40)},${Math.max(b2,40)},${Math.max(c,40)},.62)`})())}
+    C[k]=key[q];k++}
+  for(;k<N;k++){TX[k]=Math.random()*W_;TY[k]=H_+20+Math.random()*80;C[k]=0}
+  // shuffle assignment so grains travel across the frame when the picture changes
+  for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;let t=TX[i];TX[i]=TX[j];TX[j]=t;t=TY[i];TY[i]=TY[j];TY[j]=t;const c=C[i];C[i]=C[j];C[j]=c}
+  buckets=palette.map(()=>[]);for(let i=0;i<N;i++)buckets[C[i]].push(i);
+}
+function fitRect(w,h){const mw=W_*(mob?.94:.62),mh=H_*(mob?.56:.74);const s=Math.min(mw/w,mh/h);const rw=w*s,rh=h*s;return{x:(W_-rw)/2-(mob?0:W_*.02),y:(H_-rh)/2-(mob?H_*.06:0),w:rw,h:rh}}
+function title(){
+  const t=document.createElement('canvas');const fs=Math.min(W_*(mob?.3:.19),H_*.42);t.width=Math.ceil(fs*(mob?3.2:5.2));t.height=Math.ceil(fs*(mob?2.6:1));
+  const tc=t.getContext('2d');tc.fillStyle='#000';tc.fillRect(0,0,t.width,t.height);tc.fillStyle='#fff';tc.font=`900 ${fs}px "Big Shoulders Display"`;tc.textBaseline='middle';tc.textAlign='center';
+  if(mob){tc.fillText('WENLAN',t.width/2,t.height*.3);tc.fillText('BO',t.width/2,t.height*.75)}else tc.fillText('WENLANBO',t.width/2,t.height*.55);
+  const r=fitRect(t.width,t.height);const sc=Math.min(W_*.9/t.width,1.6);const w=t.width*sc*(mob?1:1.3),h=t.height*sc*(mob?1:1.3);
+  rect={x:(W_-w)/2,y:(H_-h)/2-H_*.04,w,h};
+  sample(t,Math.min(t.width,520),Math.round(Math.min(t.width,520)*t.height/t.width),rect.x,rect.y,rect.w,rect.h,false);
+  document.getElementById('cap').innerHTML=`<div class="t">Close, candid, mostly 35mm.</div><div class="s">${P.length} photographs of people, dogs and the city.</div>`;
+}
+const cache={};
+async function go(i){
+  if(!list.length)return; idx=(i+list.length)%list.length; const p=list[idx];
+  hideFix(); markScale();
+  const img=cache[p.id]||(cache[p.id]=await W.load(W.src(p,'s')));
+  if(list[idx]!==p||!img)return;
+  rect=fitRect(p.w,p.h); const sw=200,sh=Math.round(200*p.h/p.w);
+  sample(img,sw,sh,rect.x,rect.y,rect.w,rect.h,p.tone==='color');
+  const nx=list[(idx+1)%list.length];if(!cache[nx.id])W.load(W.src(nx,'s')).then(im=>cache[nx.id]=im);
+  document.getElementById('cap').innerHTML=`<div class="n">${String(idx+1).padStart(2,'0')}<small>/ ${list.length}</small></div><div class="t">${W.title(p)}</div><div class="s">${[W.how(p),W.when(p),W.group[p.group]].filter(Boolean).join(' · ')}</div><div class="mode">${p.tone==='color'?'<i>Dye clouds</i> · colour film':'<i>Silver</i> · black & white'}</div>`;
+  document.getElementById('hint').classList.add('gone');
+}
+// physics + render
+let mx=-999,my=-999,down=false,last=performance.now();
+function tick(now){
+  const dt=Math.min(2,(now-last)/16.67);last=now;
+  cx.globalCompositeOperation='source-over';cx.fillStyle='#0a0a09';cx.fillRect(0,0,W_,H_);
+  const R=mob?70:95,R2=R*R,k=.035*dt,damp=Math.pow(.86,dt),jit=W.reduced?0:.35;
+  for(let i=0;i<N;i++){
+    let vx=VX[i]+(TX[i]-X[i])*k,vy=VY[i]+(TY[i]-Y[i])*k;
+    const dx=X[i]-mx,dy=Y[i]-my,d2=dx*dx+dy*dy;
+    if(d2<R2&&!down){const f=(1-d2/R2)*2.6*dt/Math.sqrt(d2+1);vx+=dx*f;vy+=dy*f}
+    vx=vx*damp+(Math.random()-.5)*jit;vy=vy*damp+(Math.random()-.5)*jit;VX[i]=vx;VY[i]=vy;X[i]+=vx*dt;Y[i]+=vy*dt}
+  cx.globalCompositeOperation='lighter';const g=mob?1.5:1.35;
+  for(let b=0;b<buckets.length;b++){cx.fillStyle=palette[b];const L=buckets[b];for(let j=0;j<L.length;j++){const i=L[j];cx.fillRect(X[i],Y[i],g,g)}}
+  requestAnimationFrame(tick);
+}
+// fixing bath: hold to reveal the actual print, exactly where the grains are
+const fix=document.getElementById('fix');let holdT=0;
+function showFix(){if(idx<0)return;const p=list[idx];fix.src=W.src(p);Object.assign(fix.style,{left:rect.x+'px',top:rect.y+'px',width:rect.w+'px',height:rect.h+'px'});fix.alt=W.title(p);fix.classList.add('on')}
+function hideFix(){fix.classList.remove('on')}
+cv.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;if(e.pointerType!=='mouse'&&sx!=null&&Math.abs(e.clientX-sx)>12)clearTimeout(holdT)});
+cv.addEventListener('pointerleave',()=>{mx=my=-999});
+let sx=null,sy=null;
+cv.addEventListener('pointerdown',e=>{down=true;sx=e.clientX;sy=e.clientY;holdT=setTimeout(showFix,e.pointerType==='mouse'?160:380)});
+addEventListener('pointerup',e=>{down=false;clearTimeout(holdT);hideFix();
+  if(sx!=null&&e.pointerType!=='mouse'){const dx=e.clientX-sx;if(Math.abs(dx)>50)go(idx+(dx<0?1:-1))}sx=null;if(e.pointerType!=='mouse')mx=my=-999});
+let acc=0,lock=0;
+addEventListener('wheel',e=>{e.preventDefault();const now=performance.now();if(now<lock)return;acc+=e.deltaY;if(Math.abs(acc)>40){go(idx+(acc>0?1:-1));acc=0;lock=now+650}},{passive:false});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();go(idx+1)}if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(idx-1);if((e.key==='f'||e.key==='F')&&!e.repeat)fix.classList.contains('on')?hideFix():showFix();if(e.key==='Escape')hideFix()});
+// chapters
+const tabs=[['all','All'],['people','People'],['dogs','Dogs'],['city','City'],['night','After dark']];
+const tabEl=document.getElementById('tabs');
+tabEl.innerHTML=tabs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+tabEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;tabEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));list=b.dataset.k==='all'?order:order.filter(p=>p.group===b.dataset.k);buildScale();go(0)};
+const sc=document.getElementById('scale'),tip=document.getElementById('tip');
+function buildScale(){sc.innerHTML=list.map((p,i)=>`<button data-i="${i}" class="${i===0||list[i-1].group!==p.group?'ch':''}" aria-label="${i+1}: ${W.title(p)}"></button>`).join('')}
+function markScale(){sc.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx))}
+sc.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+sc.onmousemove=e=>{const b=e.target.closest('button');if(!b){tip.style.opacity=0;return}const p=list[+b.dataset.i];tip.textContent=`${W.group[p.group]} · ${W.title(p)}`;tip.style.opacity=1;const r=b.getBoundingClientRect();tip.style.left=(r.left-tip.offsetWidth-10)+'px';tip.style.top=(r.top-6)+'px'};
+sc.onmouseleave=()=>tip.style.opacity=0;
+buildScale();
+addEventListener('resize',()=>{size();idx<0?title():go(idx)});
+document.fonts.load('900 100px "Big Shoulders Display"').finally(()=>{title();requestAnimationFrame(tick)});
+</script>
+</body></html>

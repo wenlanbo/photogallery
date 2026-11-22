@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joiners · Wenlanbo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@500;700;900&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<script src="photos/photos.js"></script><script src="r2-common.js"></script>
+<style>
+/* Hockney-style joiners: each photograph is a loose collage of its own prints. Where you look, the prints line up; drag any print to recompose. */
+:root{--wall:#d9d9d4;--ink:#141414;--mute:#54534f;--pen:#1d3bd1;--print:#fbfbf8;--d:"Darker Grotesque",system-ui,sans-serif;--h:"Reenie Beanie",cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--wall);color:var(--ink);font:500 19px/1.35 var(--d);overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,.w:focus-visible{outline:2px solid var(--pen);outline-offset:4px}
+.hero{min-height:100vh;display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,2.4fr);gap:24px;padding:26px 30px 24px;position:relative}
+.side{display:flex;flex-direction:column;justify-content:space-between;position:relative;z-index:3}
+h1{font:900 clamp(64px,8.4vw,150px)/.74 var(--d);letter-spacing:-.04em;margin-top:6px}
+h1 span{display:block}
+.note{font:400 30px/1 var(--h);color:var(--pen);transform:rotate(-3deg);max-width:13ch;margin:28px 0 0 8px}
+.cap b{display:block;font:900 34px/1 var(--d);letter-spacing:-.01em}
+.cap span{color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ctl button{border:2px solid var(--ink);padding:6px 14px 8px;font-weight:700;min-height:44px}
+.ctl button:hover,.ctl button[aria-pressed=true]{background:var(--ink);color:var(--wall)}
+.count{font:400 26px var(--h);color:var(--mute);margin-top:10px}
+.stage{position:relative;min-height:0;touch-action:none}
+.tile{position:absolute;will-change:transform;cursor:grab;touch-action:none}
+.tile:active{cursor:grabbing}
+.tile i{display:block;width:100%;height:100%;border:3px solid var(--print);background-color:#bbb;box-shadow:0 1px 1px rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.16);transition:transform .32s cubic-bezier(.3,.7,.3,1),opacity .2s}
+.tile.flip i{transform:scale(.4) rotate(14deg);opacity:0}
+.tile.lift{z-index:50!important}
+.tile.lift i{box-shadow:0 18px 30px rgba(0,0,0,.28)}
+/* the wall */
+.wallHead{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:40px 30px 6px;border-top:2px solid var(--ink)}
+.wallHead h2{font:900 64px/.85 var(--d);letter-spacing:-.03em}
+.wallHead p{max-width:46ch;color:var(--mute)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 30px 10px}
+.tabs button{font-weight:700;padding:6px 12px;min-height:40px;border-bottom:2px solid transparent}
+.tabs button[aria-pressed=true]{border-color:var(--ink)}
+.wall{padding:16px 30px 80px;columns:5 230px;column-gap:34px}
+.grp{break-inside:avoid;font:400 34px/1 var(--h);color:var(--pen);padding:14px 0 10px;transform:rotate(-2deg)}
+.w{break-inside:avoid;display:block;width:100%;margin:0 0 34px;position:relative;cursor:pointer;text-align:left}
+.w .pc{position:relative;width:100%}
+.w .pc s{position:absolute;border:2px solid var(--print);background-repeat:no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.18);transition:transform .5s cubic-bezier(.3,.7,.2,1);transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.w:hover .pc s,.w:focus-visible .pc s{transform:none}
+.w small{display:block;margin-top:10px;font:500 15px var(--d);color:var(--mute)}
+.w small b{color:var(--ink);font-weight:700}
+.w.hide{display:none}
+footer{padding:30px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;font-weight:700}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:16px;min-height:auto;gap:10px}
+  .stage{height:clamp(300px,96vw,520px)}
+  .side{display:contents}
+  .top{order:1}.stage{order:2}.bottom{order:3}
+  h1{font-size:64px}h1 span{display:inline}
+  .note{font-size:24px;margin:8px 0 0;max-width:none}
+  .wallHead{flex-direction:column;padding:28px 16px 6px}.wallHead h2{font-size:48px}
+  .tabs{padding:0 16px 8px}.wall{padding:10px 16px 60px;columns:2 140px;column-gap:18px}
+  footer{padding:20px 16px}
+}
+@media (prefers-reduced-motion:reduce){.tile i,.w .pc s{transition:none}}
+</style></head><body>
+<section class="hero">
+  <div class="side">
+    <div class="top">
+      <h1><span>Wen</span><span>lan</span><span>bo</span></h1>
+      <p class="note" id="note">look around: the picture pulls itself together where you look</p>
+    </div>
+    <div class="bottom">
+      <div class="cap" id="cap"></div>
+      <div class="ctl">
+        <button id="next">Next joiner</button>
+        <button id="whole" aria-pressed="false">Line it up</button>
+        <button id="shuffle">Re-cut</button>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+  </div>
+  <div class="stage" id="stage" aria-label="Current photograph as a joiner collage"></div>
+</section>
+<section>
+  <div class="wallHead"><h2>The wall</h2><p>All 68 photographs, each as a small joiner. Hover to line one up, click to make it big.</p></div>
+  <nav class="tabs" id="tabs" aria-label="Filter"></nav>
+  <div class="wall" id="wall"></div>
+</section>
+<footer><span>Wenlanbo, New York</span><span>hello@example.com</span></footer>
+<script>
+const P=window.PHOTOS,$=s=>document.querySelector(s);
+const stage=$('#stage');
+const order=['people','dogs','city','night'].flatMap(g=>P.filter(p=>p.group===g));
+let cur=0,tiles=[],box={},mx=-1e4,my=-1e4,whole=false,rnd=Math.random;
+// layout the joiner: an uneven grid of overlapping prints, each a crop of the photo
+function cut(p){
+  const r=stage.getBoundingClientRect();const pad=r.width<600?14:46;
+  const s=Math.min((r.width-pad*2)/p.w,(r.height-pad*2)/p.h);const w=p.w*s,h=p.h*s;
+  box={x:(r.width-w)/2,y:(r.height-h)/2,w,h};
+  const land=p.w>=p.h, cols=land?(r.width<600?4:6):(r.width<600?3:4), rows=land?(r.width<600?3:4):(r.width<600?4:6);
+  // uneven column/row edges, so it reads as hand-cut prints rather than a grid
+  const edges=n=>{const e=[0];for(let i=1;i<n;i++)e.push((i+(rnd()-.5)*.5)/n);e.push(1);return e};
+  const cx_=edges(cols),cy_=edges(rows);const out=[];
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    const ov=.035; // prints overlap their neighbours a little
+    const x0=Math.max(0,cx_[i]-ov),x1=Math.min(1,cx_[i+1]+ov),y0=Math.max(0,cy_[j]-ov),y1=Math.min(1,cy_[j+1]+ov);
+    out.push({x0,x1,y0,y1,dx:(rnd()-.5)*w*.09,dy:(rnd()-.5)*h*.09,dr:(rnd()-.5)*11,ds:1+(rnd()-.3)*.07,ux:0,uy:0,a:0,z:(rnd()*40)|0});
+  }
+  return out;
+}
+function paint(t,p){t.i.style.backgroundImage=`url(${W.src(p)})`;t.i.style.backgroundSize=`${box.w}px ${box.h}px`;t.i.style.backgroundPosition=`${-t.x0*box.w+3}px ${-t.y0*box.h+3}px`}
+function build(p,animate){
+  const spec=cut(p);
+  // reuse elements so prints can flip from one picture to the next
+  while(tiles.length>spec.length){tiles.pop().el.remove()}
+  spec.forEach((s,k)=>{let t=tiles[k];
+    if(!t){const el=document.createElement('div');el.className='tile';el.innerHTML='<i></i>';stage.append(el);t=tiles[k]={el,i:el.firstChild};drag(t)}
+    const apply=()=>{Object.assign(t,s);t.el.style.left=(box.x+s.x0*box.w)+'px';t.el.style.top=(box.y+s.y0*box.h)+'px';t.el.style.width=((s.x1-s.x0)*box.w)+'px';t.el.style.height=((s.y1-s.y0)*box.h)+'px';t.el.style.zIndex=s.z;paint(t,p)};
+    if(animate&&!W.reduced){t.el.classList.add('flip');setTimeout(()=>{apply();requestAnimationFrame(()=>t.el.classList.remove('flip'))},120+k*22)}else apply();
+  });
+  $('#cap').innerHTML=`<b>${W.title(p)}</b><span>${[W.how(p),W.when(p),W.group[p.group]].filter(Boolean).join(' · ')}</span>`;
+  $('#count').textContent=`${cur+1} of ${order.length}`;
+}
+function show(i,animate=true){cur=(i+order.length)%order.length;build(order[cur],animate);W.load(W.src(order[(cur+1)%order.length]))}
+// per-frame: prints near the pointer slide into register
+let last=performance.now();
+function loop(now){const dt=Math.min(3,(now-last)/16.7);last=now;const r=stage.getBoundingClientRect();const R=Math.max(160,box.w*.28);
+  for(const t of tiles){if(t.held)continue;
+    const cx=r.left+box.x+(t.x0+t.x1)/2*box.w,cy=r.top+box.y+(t.y0+t.y1)/2*box.h;const d=Math.hypot(cx-mx,cy-my);
+    const target=whole?1:Math.max(0,1-d/R)**.8;t.a+=(target-t.a)*.12*dt;const k=1-t.a;
+    t.el.style.transform=`translate(${(t.dx*k+t.ux).toFixed(1)}px,${(t.dy*k+t.uy).toFixed(1)}px) rotate(${(t.dr*k).toFixed(2)}deg) scale(${(1+(t.ds-1)*k).toFixed(3)})`}
+  requestAnimationFrame(loop)}
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+document.addEventListener('pointerleave',()=>{mx=my=-1e4});
+// drag a print to recompose; it keeps your offset
+let topZ=60;
+function drag(t){t.el.addEventListener('pointerdown',e=>{e.preventDefault();t.el.setPointerCapture(e.pointerId);t.held=true;t.el.classList.add('lift');t.el.style.zIndex=++topZ;const sx=e.clientX-t.ux,sy=e.clientY-t.uy,k=1-t.a;
+  const mv=ev=>{t.ux=ev.clientX-sx;t.uy=ev.clientY-sy;t.el.style.transform=`translate(${t.dx*k+t.ux}px,${t.dy*k+t.uy}px) rotate(${t.dr*k}deg) scale(1.04)`};
+  const up=()=>{t.held=false;t.el.classList.remove('lift');t.el.removeEventListener('pointermove',mv);t.el.removeEventListener('pointerup',up);t.el.removeEventListener('pointercancel',up)};
+  t.el.addEventListener('pointermove',mv);t.el.addEventListener('pointerup',up);t.el.addEventListener('pointercancel',up)})}
+$('#next').onclick=()=>show(cur+1);
+$('#shuffle').onclick=()=>build(order[cur],true);
+$('#whole').onclick=()=>{whole=!whole;$('#whole').setAttribute('aria-pressed',whole)};
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1);if(e.key===' '&&scrollY<innerHeight*.5){e.preventDefault();$('#whole').click()}});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>build(order[cur],false),150)});
+// the wall: each photograph as a 2×2 or 3×2 joiner that lines up on hover
+const tabs=[['all','All'],['people','People'],['dogs','Dogs'],['city','City'],['night','After dark']];
+$('#tabs').innerHTML=tabs.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k==='all'}">${l}</button>`).join('');
+let html='',g='';
+order.forEach((p,i)=>{
+  if(p.group!==g){g=p.group;html+=`<div class="grp" data-g="${g}">${W.group[g].toLowerCase()} (${order.filter(x=>x.group===g).length})</div>`}
+  const land=p.w>=p.h,c=land?3:2,r=land?2:3;let s='';
+  for(let y=0;y<r;y++)for(let x=0;x<c;x++){const o=.04;const x0=Math.max(0,x/c-o),x1=Math.min(1,(x+1)/c+o),y0=Math.max(0,y/r-o),y1=Math.min(1,(y+1)/r+o);
+    s+=`<s style="left:${x0*100}%;top:${y0*100}%;width:${(x1-x0)*100}%;height:${(y1-y0)*100}%;background-image:url(${W.src(p,'s')});background-size:${100/(x1-x0)}% ${100/(y1-y0)}%;background-position:${x0/(1-(x1-x0)||1)*100}% ${y0/(1-(y1-y0)||1)*100}%;--x:${((rnd()-.5)*14).toFixed(1)}px;--y:${((rnd()-.5)*14).toFixed(1)}px;--r:${((rnd()-.5)*9).toFixed(1)}deg;z-index:${(rnd()*9)|0}"></s>`}
+  html+=`<button class="w" data-i="${i}" data-g="${p.group}" aria-label="${W.title(p)}"><div class="pc" style="aspect-ratio:${p.w}/${p.h}">${s}</div><small><b>${W.title(p)}</b> · ${W.when(p)||W.how(p)}</small></button>`;
+});
+$('#wall').innerHTML=html;
+$('#wall').onclick=e=>{const b=e.target.closest('.w');if(!b)return;show(+b.dataset.i);scrollTo({top:0,behavior:W.reduced?'auto':'smooth'})};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const k=b.dataset.k;
+  document.querySelectorAll('.w,.grp').forEach(el=>el.classList.toggle('hide',k!=='all'&&el.dataset.g!==k));document.querySelectorAll('.grp').forEach(el=>el.style.display=k!=='all'&&el.dataset.g!==k?'none':'')};
+if(matchMedia('(hover:none)').matches)$('#note').textContent='touch the picture: it pulls itself together under your finger';
+show(0,false);requestAnimationFrame(loop);
+</script>
+</body></html>
