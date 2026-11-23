@@ -1,18 +1,18 @@
 // Silver: photographs drawn from loose grains.
-// Data: photos/photos.json (built by scripts/build-photos.mjs), plus anything new from /api/photos.
+// Data: photos/photos.json (built by scripts/build-photos.mjs).
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mob = () => innerWidth <= 760;
   const MONTH = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const CHAPTERS = [['people','People'],['dogs','Dogs'],['city','City'],['night','After dark'],['still','Still life'],['new','Recently added']];
+  const CHAPTERS = [['people','People'],['dogs','Dogs'],['city','City'],['night','After dark'],['still','Still life']];
   const NAME = Object.fromEntries(CHAPTERS);
   const ISO = { 100: { density: 1.5, size: 1.0, sw: 260 }, 400: { density: 1, size: 1.35, sw: 210 }, 3200: { density: .42, size: 2.4, sw: 130 } };
 
   // ---------- captions: real metadata only ----------
   const src = (p, s = 'l') => p.src || `photos/${s}/${encodeURIComponent(p.id)}.jpg`;
-  const title = p => p.extra ? 'Recently added' : p.roll ? 'Film' : (p.source || 'Photograph');
+  const title = p => p.roll ? 'Film' : (p.source || 'Photograph');
   const when = p => { if (!p.date) return ''; const [y, m, d] = p.date.split('-'); return `${+d} ${MONTH[m - 1]} ${y}`; };
   const how = p => p.roll ? p.source : p.source === 'Instax print' ? 'phone snapshot of the print' : (p.lens || '');
   const line = p => [how(p), when(p), NAME[p.group]].filter(Boolean).join(' · ');
@@ -149,7 +149,7 @@
       preloadPrint(it);
       if (!ok) { live = 0; dust(0); showFix(true); }
       const pos = seq.slice(0, idx + 1).filter(x => !x.chapter).length, tot = seq.filter(x => !x.chapter).length;
-      setCap(`<div class="n">${String(pos).padStart(2, '0')}<small>/ ${tot}</small></div><div class="t">${title(it)}</div><div class="s">${line(it)}</div><div class="k">${it.extra ? '' : it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div>${it.original ? `<button class="origBtn" data-orig>Original · ${it.mb} MB</button>` : ''}`,
+      setCap(`<div class="n">${String(pos).padStart(2, '0')}<small>/ ${tot}</small></div><div class="t">${title(it)}</div><div class="s">${line(it)}</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div>${it.original ? `<button class="origBtn" data-orig>Original · ${it.mb} MB</button>` : ''}`,
         `${title(it)}. ${line(it)}`);
       if (!opts.keepHash) history.replaceState(null, '', '#' + encodeURIComponent(it.id));
     }
@@ -160,9 +160,8 @@
   }
   function intro() {
     idx = -1; token++; hideFix(); markScale();
-    words(mob() ? ['WEN', 'LAN', 'BO'] : ['WENLANBO'], mob() ? .9 : .92);
-    const film = ALL.filter(p => p.roll).length;
-    setCap(`<div class="lede">Photographs of people, dogs and the city. ${ALL.length} frames, ${film} of them on film.</div>`, 'Wenlanbo');
+    words(['WEN'], .9);
+    setCap('', 'WEN');
     $('#count').textContent = `${live.toLocaleString('en-US')} grains · ISO ${iso}`;
     $('#hint').classList.remove('gone');
     history.replaceState(null, '', location.pathname + location.search);
@@ -256,7 +255,7 @@
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (viewerOn()) { if (e.key === 'Escape') closeViewer(); else if (e.key === '0') vFit(); return; }
-    if (e.key === 'Escape') { if (panelOpen) return closePanels(); return hideFix(true); }
+    if (e.key === 'Escape') { if (document.querySelector('.panel.on')) return closePanels(); return hideFix(true); }
     if ((e.key === 'o' || e.key === 'O') && seq[idx]?.original) return openViewer(seq[idx]);
     if (e.target.closest('.panel') && !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'j'].includes(e.key)) { e.preventDefault(); step(1); }
@@ -390,18 +389,6 @@
   async function data() {
     const r = await fetch('photos/photos.json'); if (!r.ok) throw new Error('manifest ' + r.status);
     ALL = await r.json();
-    // anything uploaded to the photo API that isn't in the manifest yet joins as "Recently added"
-    fetch('/api/photos?page=1&limit=1000').then(r => r.ok ? r.json() : null).then(d => {
-      if (!d || !Array.isArray(d.photos)) return;
-      const known = new Set(ALL.map(p => p.id.toLowerCase()));
-      const extra = d.photos.filter(p => p.src && /^https?:/.test(p.src) && !/picsum/.test(p.src))
-        .map(p => ({ id: (p.name || p.alt || String(p.id)).replace(/\.[^.]+$/, ''), src: p.src }))
-        .filter(p => !known.has(p.id.toLowerCase()) && !/^cover$/i.test(p.id))
-        .map(p => ({ ...p, w: 0, h: 0, tone: 'color', group: 'new', extra: true }));
-      if (!extra.length) return;
-      ALL.push(...extra); const cur = seq[idx]; buildTabs(); buildSeq();
-      if (cur) idx = seq.indexOf(cur); markScale();
-    }).catch(() => {});
   }
 
   if (matchMedia('(hover: none)').matches) $('#hint').textContent = 'swipe to develop';
@@ -418,7 +405,7 @@
   }
   function about() {
     const film = ALL.filter(p => p.roll), cams = [...new Set(ALL.filter(p => !p.roll && p.source && p.source !== 'Instax print').map(p => p.source))];
-    $('#facts').innerHTML = `<dt>Frames</dt><dd>${ALL.length}</dd><dt>On film</dt><dd>${film.length} (two rolls of 35mm colour negative, Kodak 400 black &amp; white)</dd><dt>Digital</dt><dd>${cams.join(', ')}</dd><dt>Instax</dt><dd>${ALL.filter(p => p.source === 'Instax print').length} prints</dd><dt>Black &amp; white</dt><dd>${ALL.filter(p => p.tone === 'bw').length}</dd>`;
+    $('#facts').innerHTML = `<dt>Frames</dt><dd>${ALL.length}</dd><dt>Film</dt><dd>${film.length}, on 35mm colour and monochrome</dd><dt>Digital</dt><dd>${cams.join(', ')}</dd>`;
   }
   start();
   window.silver = { go, intro, state: () => ({ idx, N, live, iso, seq: seq.length }) }; // handy for testing

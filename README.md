@@ -20,7 +20,6 @@
    - `{ "film": false }` for a scan that isn't film
 5. Commit `photos/` (the web copies and `photos.json`) and deploy.
 
-Photos uploaded to Vercel Blob but missing from the manifest still show up under "Recently added", via `/api/photos`. They load the full-size original, though, so step 2 is the better route.
 
 ### Originals (full resolution)
 

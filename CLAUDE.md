@@ -1,6 +1,6 @@
 # Photo gallery (Wenlanbo)
 
-Personal photography portfolio: people, dogs, New York; part film, mostly Leica M11-P digital. Contact on the site: w@enlan.bo.
+Personal photography portfolio: people, dogs, New York; part film, mostly Leica M11-P digital. Contact on the site: w@enlan.bo. The site's name is **WEN** (the user asked for "WEN" everywhere instead of "Wenlanbo"). Icon filenames and the R2 bucket keep `wenlanbo`.
 
 ## Layout
 - `index.html` + `silver/silver.js` + `silver/silver.css`: the homepage ("Silver"). It's a single canvas where each photo is drawn from grains (silver for black & white, dye-coloured for colour). Hold or press F to reveal the real print, I opens the index, and the ISO 100/400/3200 switch sets grain size. Deep links look like `/#<photo id>`. Plain JS, no build step, no framework.
@@ -27,7 +27,7 @@ Full routine (the user may send a Windows folder path; read it from WSL as `/mnt
 
 Put the JPGs in `images/` and run `npm run photos`. Read its output: new files without a chapter default to people, and unidentified sources are listed. Assign chapters in `groups.json`, then re-run. When asked to sort photos, look at them (make a contact sheet with sharp) rather than guessing from filenames.
 
-Photos in Blob but not in the manifest appear under "Recently added" via `/api/photos`; they load full-size originals.
+The homepage shows only what is in `photos.json`. The "Recently added" section, which pulled Blob uploads from `/api/photos`, was removed at the user's request (2026-11-22).
 
 ## Captions: real metadata only
 - Never invent captions, places, people's names, film stocks or dates.
@@ -36,7 +36,8 @@ Photos in Blob but not in the manifest appear under "Recently added" via `/api/p
 - Film is detected from the scanner make in EXIF (Noritsu etc.) or the known filename patterns (`8419xxxx`, `8420xxxx`, `kodak_400_bw…`).
 - The "Kodak 400 B&W" label comes from a filename, not verified metadata.
 - The 5 Instax prints are iPhone snapshots, marked in `groups.json`. Other iPhone photos are just iPhone.
-- The About statement ("photographs people, dogs and the city, mostly close and candid") is placeholder copy the user hasn't rewritten.
+- The About statement ("WEN photographs people, dogs and the city, mostly close and candid") is placeholder copy the user hasn't rewritten.
+- The user removed the stats lede on the opening screen and trimmed the About facts to Frames / Film ("N, on 35mm colour and monochrome") / Digital. Don't add counts like Instax or black & white back.
 
 ## Gotchas
 - `vercel.json` uses an explicit `builds` list. Any new static file or folder must be added there or it won't deploy (already listed: `silver/**`, `photos/**`, `classic.html`).
