@@ -134,7 +134,20 @@
     return new Blob(parts);
   }
 
+  // Resolves once a newly added scene has really been drawn: its first depth sort is done (the engine
+  // fires gsplat:sorted) and two frames have rendered. Until then the canvas stays hidden, so it never
+  // shows the previous scene's last frame. Falls back after 4 s in case the event never comes.
+  const drawn = () => new Promise(ok => {
+    let done = false;
+    const go = () => {
+      if (done) return; done = true; app.scene.off('gsplat:sorted', go); clearTimeout(t);
+      let n = 0; const f = () => { if (++n >= 2) { app.off('frameend', f); ok(); } }; app.on('frameend', f);
+    };
+    app.scene.on('gsplat:sorted', go); const t = setTimeout(go, 4000);
+  });
+
   function drop() {
+    if (app) app.renderNextFrame = true;   // draw one empty frame, so the old scene doesn't linger on the canvas
     if (entity) { entity.destroy(); entity = null; }
     if (asset) { app.assets.remove(asset); asset.unload(); asset = null; }
     if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
@@ -174,6 +187,8 @@
       app.root.addChild(entity);
       loadedUrl = scene.url; URL.revokeObjectURL(blobUrl); blobUrl = null;
       app.autoRender = true;
+      await drawn();
+      if (my !== token) return;
       el.classList.remove('loading');
       info.textContent = `${label} · ${touch ? 'drag or tilt' : 'drag'} to look around`;
     } catch (e) {
