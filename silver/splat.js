@@ -18,6 +18,7 @@
   const supported = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 
   let pc = null, app = null, cam = null, entity = null, asset = null, blobUrl = null;
+  let loadedUrl = null, loadingUrl = null; // the one scene kept in memory, and the one being loaded
   let open = false, token = 0, aspect = 1.5, pivot = 3, returnFocus = null;
   let x = 0, y = 0, tx = 0, ty = 0, touched = false, t0 = 0;
 
@@ -25,12 +26,18 @@
     if (app) return;
     pc = await import(ENGINE);
     app = new pc.Application(cv, { graphicsDeviceOptions: { antialias: false, alpha: false } });
-    app.graphicsDevice.maxPixelRatio = Math.min(devicePixelRatio || 1, touch ? 1.5 : 2);
+    // phones: 1× (splats are fill-heavy; 1.5× rendered so slowly on an iPhone that the scene looked frozen)
+    app.graphicsDevice.maxPixelRatio = Math.min(devicePixelRatio || 1, touch ? 1 : 2);
     app.setCanvasFillMode(pc.FILLMODE_NONE); app.setCanvasResolution(pc.RESOLUTION_AUTO);
     cam = new pc.Entity('camera');
     cam.addComponent('camera', { clearColor: new pc.Color(0.02, 0.02, 0.02), nearClip: 0.05, farClip: 2000 });
     app.root.addChild(cam);
     app.on('update', update);
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); entity = null; asset = null; loadedUrl = null; info.textContent = '3D stopped: the phone ran out of graphics memory. Close and try again.'; });
+    if (/[?&]debug\b/.test(location.search)) {   // ?debug: frame rate in the caption, to see what a phone manages
+      let n = 0; app.on('update', () => n++);
+      setInterval(() => { if (open && !el.classList.contains('loading')) info.textContent = info.textContent.replace(/ · \d+ fps$/, '') + ` · ${n} fps`; n = 0; }, 1000);
+    }
     app.start();
   }
 
@@ -135,6 +142,8 @@
 
   async function openView(scene, label) {
     if (!supported) return;
+    // a second tap while this scene is loading or on screen does nothing (two decodes at once crashed iPhones)
+    if (open && (loadingUrl === scene.url || loadedUrl === scene.url)) return;
     const my = ++token; returnFocus = document.activeElement;
     open = true; el.hidden = false; el.classList.add('loading');
     aspect = scene.aspect; pivot = scene.z;
@@ -142,6 +151,13 @@
     info.textContent = `${label} · loading 3D…`;
     $('#sclose').focus({ preventScroll: true });
     startTilt();
+    if (entity && loadedUrl === scene.url) {   // same scene as last time: show it again, no reload
+      size(); cam.camera.fov = scene.fov * ZOOM; app.autoRender = true;
+      el.classList.remove('loading'); info.textContent = `${label} · ${touch ? 'drag or tilt' : 'drag'} to look around`;
+      return;
+    }
+    // only one scene in memory: free the previous one before downloading the next
+    if (app) drop(); loadedUrl = null; loadingUrl = scene.url;
     try {
       const [blob] = await Promise.all([download(scene.url, my, label), engine()]);
       if (my !== token) return;
@@ -156,6 +172,7 @@
       entity.addComponent('gsplat', { asset });
       entity.setLocalEulerAngles(180, 0, 0); // SHARP uses OpenCV axes: y down, z forward
       app.root.addChild(entity);
+      loadedUrl = scene.url; URL.revokeObjectURL(blobUrl); blobUrl = null;
       app.autoRender = true;
       el.classList.remove('loading');
       info.textContent = `${label} · ${touch ? 'drag or tilt' : 'drag'} to look around`;
@@ -164,13 +181,14 @@
       el.classList.remove('loading');
       info.textContent = `${label} · the 3D view could not be loaded`;
       console.error(e);
-    }
+    } finally { if (loadingUrl === scene.url && my === token) loadingUrl = null; }
   }
   function close() {
     if (!open) return;
     token++; open = false; el.hidden = true;
     removeEventListener('deviceorientation', onTilt);
-    if (app) { app.autoRender = false; drop(); }
+    loadingUrl = null;
+    if (app) app.autoRender = false;   // the scene stays loaded, so reopening it is instant; another scene replaces it
     returnFocus?.focus?.({ preventScroll: true });
   }
   $('#sclose').addEventListener('click', close);
