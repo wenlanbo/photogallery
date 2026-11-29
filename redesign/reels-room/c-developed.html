@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reels · C Developed</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* C · Developed: the reel plays through the homepage's own grain. Silver grains for black & white, dye clouds for colour.
+   Hold (or F) to see the print: the clean reel. Same caption, tabs and grain switch as the homepage. */
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#print{position:fixed;opacity:0;transition:opacity .35s;pointer-events:none;object-fit:contain;left:0;right:0;top:64px;bottom:132px;width:100%;height:calc(100% - 196px);background:transparent}
+#print.on{opacity:1}
+.cap{position:fixed;left:22px;bottom:22px;z-index:5}
+.cap .n{font:900 76px/.8 var(--d);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cap .n small{font-size:.35em;color:var(--dim);letter-spacing:.02em;margin-left:6px}
+.cap .t{font:900 22px/1.1 var(--d);text-transform:uppercase;letter-spacing:.04em;margin-top:12px}
+.cap .s{color:var(--dim)}
+.tabs{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:flex;z-index:5}
+.tabs button{padding:8px 12px;color:var(--dim);min-height:40px}
+.tabs button[aria-pressed=true]{color:var(--fg);box-shadow:inset 0 -1px 0 var(--fg)}
+.tools{position:fixed;right:22px;bottom:22px;display:flex;gap:16px;align-items:center;color:var(--dim);z-index:5}
+.tools button[aria-pressed=true]{color:var(--fg)}
+.tools .iso{display:flex;gap:8px;align-items:center}
+.printBtn,.snd{border:1px solid var(--faint);padding:7px 12px;color:var(--fg)}
+.hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--fg);z-index:6;background:rgba(10,10,9,.7);padding:10px 16px;transition:opacity .4s}
+.hint.gone{opacity:0;pointer-events:none}
+.line{position:fixed;left:0;right:0;bottom:0;height:2px;background:var(--faint);z-index:5}
+.line i{display:block;height:100%;background:var(--fg);width:0}
+@media (max-width:600px){
+  #print{top:120px;bottom:170px;height:calc(100% - 290px)}
+  .tabs{top:66px;left:16px;transform:none}
+  .tabs button{padding:8px 0;margin-right:16px}
+  .cap{left:16px;bottom:18px}.cap .n{font-size:56px}
+  .tools{top:14px;right:16px;bottom:auto;gap:8px}
+  .tools .iso{display:none}
+  .line{bottom:0}
+}
+</style></head><body>
+<canvas id="cv" aria-label="Reel, drawn in grains"></canvas>
+<video id="print" playsinline muted loop crossorigin="anonymous"></video>
+<header class="brand"><h1>WEN</h1><nav><span>Index</span><span>About</span><span class="on">Reels</span></nav></header>
+<nav class="tabs"><button data-k="bw" aria-pressed="true">Silver · 1:18</button><button data-k="colour" aria-pressed="false">Colour · 2:23</button></nav>
+<div class="cap"><div class="n"><span class="t0">0:00</span><small class="d">/ 1:18</small></div><div class="t">Silver</div><div class="s">Black &amp; white film · 54 frames · <i style="font-style:normal">silver grain</i></div></div>
+<div class="tools"><div class="iso"><span>Grain</span><button data-g="1.2">100</button><button data-g="1.7" aria-pressed="true">400</button><button data-g="3.2">3200</button></div><button class="snd">Sound on</button><button class="printBtn">Print</button></div>
+<button class="hint">Tap for sound</button>
+<div class="line"><i></i></div>
+<script>
+const EXT = document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';  // drafts: WebM where H.264 isn't available
+const $ = s => document.querySelector(s), cv = $('#cv'), ctx = cv.getContext('2d'), v = $('#print');
+const off = document.createElement('canvas'), oc = off.getContext('2d', { willReadFrequently: true });
+const BG = [10, 10, 9], FG = [235, 232, 225];
+let g = 1.7, k = 'bw', W, H, dpr;
+const R = { bw: { name: 'Silver', s: 'Black & white film · 54 frames · silver grain', d: '1:18' }, colour: { name: 'Colour', s: 'Colour film · 72 frames · dye clouds', d: '2:23' } };
+function size() { dpr = Math.min(devicePixelRatio || 1, 2); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; ctx.imageSmoothingEnabled = true; }
+size(); addEventListener('resize', size);
+function load(key) {
+  k = key; v.src = `media/${k}.${EXT}`; v.play().catch(() => {});
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  $('.cap .t').textContent = R[k].name; $('.cap .s').textContent = R[k].s; $('.d').textContent = '/ ' + R[k].d;
+}
+// one frame: sample the video at grain resolution, then develop each grain against fresh noise
+let img, rnd = new Float32Array(0);
+function frame() {
+  requestAnimationFrame(frame);
+  if (v.readyState < 2) return;
+  const gs = g * dpr, gw = Math.ceil(W / gs), gh = Math.ceil(H / gs);
+  const top = Math.round((innerWidth < 600 ? 120 : 64) * dpr / gs), bot = Math.round((innerWidth < 600 ? 170 : 132) * dpr / gs), fh = gh - top - bot;
+  if (off.width !== gw || off.height !== gh) { off.width = gw; off.height = gh; img = oc.createImageData(gw, gh); }
+  // fit the reel whole (contain) inside the grain field
+  const va = v.videoWidth / v.videoHeight, fa = gw / fh; let dw = gw, dh = fh; if (va > fa) dh = gw / va; else dw = fh * va;
+  oc.fillStyle = '#000'; oc.fillRect(0, 0, gw, gh); oc.drawImage(v, (gw - dw) / 2, top + (fh - dh) / 2, dw, dh);
+  const src = oc.getImageData(0, 0, gw, gh).data, d = img.data, col = k === 'colour';
+  for (let i = 0; i < src.length; i += 4) {
+    const L = (src[i] * .3 + src[i + 1] * .59 + src[i + 2] * .11) / 255, n = Math.random();
+    if (col) {      // dye clouds: one grain pattern shared by the three dyes, each dye a little loose of it
+      const on = Math.pow(L, .9) > n * .85 ? 1 : .42;
+      for (let c = 0; c < 3; c++) { const t = Math.min(1, on * (1 + (Math.random() - .5) * .16)); d[i + c] = BG[c] + t * (src[i + c] - BG[c]); }
+    } else {        // silver: developed grains are bright; undeveloped ones keep a faint tone, so mid-greys stay smooth
+      const on = Math.pow(L, 1.15) > n, t = on ? .82 + L * .18 : L * .32;
+      for (let c = 0; c < 3; c++) d[i + c] = BG[c] + t * (FG[c] - BG[c]);
+    }
+    d[i + 3] = 255;
+  }
+  oc.putImageData(img, 0, 0);
+  ctx.drawImage(off, 0, 0, gw * gs, gh * gs);
+  $('.t0').textContent = `${Math.floor(v.currentTime / 60)}:${String(Math.floor(v.currentTime % 60)).padStart(2, '0')}`;
+  $('.line i').style.width = (v.currentTime / v.duration * 100) + '%';
+}
+requestAnimationFrame(frame);
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => load(b.dataset.k));
+document.querySelectorAll('.iso button').forEach(b => b.onclick = () => { g = +b.dataset.g; document.querySelectorAll('.iso button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+const sound = () => { v.muted = false; v.loop = false; v.currentTime = 0; v.play(); $('.hint').classList.add('gone'); $('.snd').textContent = 'Sound off'; };
+$('.hint').onclick = sound; $('.snd').onclick = () => v.muted ? sound() : (v.muted = true, $('.snd').textContent = 'Sound on');
+// the print: hold the picture, or F, or the Print button
+const show = on => v.classList.toggle('on', on);
+let ht; cv.addEventListener('pointerdown', () => ht = setTimeout(() => show(true), 200)); addEventListener('pointerup', () => { clearTimeout(ht); if (!$('.printBtn').ariaPressed) show(false); });
+$('.printBtn').onclick = () => { const on = !v.classList.contains('on'); show(on); $('.printBtn').setAttribute('aria-pressed', on); };
+addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') show(!v.classList.contains('on')); });
+load(location.hash === '#colour' ? 'colour' : 'bw');
+if (location.hash.includes('t=')) v.currentTime = +location.hash.split('t=')[1];
+</script>
+</body></html>

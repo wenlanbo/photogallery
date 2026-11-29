@@ -6,12 +6,18 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mob = () => innerWidth <= 760;
   const MONTH = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const CHAPTERS = [['people','People'],['dogs','Dogs'],['city','City'],['night','After dark'],['still','Still life']];
+  const CHAPTERS = [['people','People'],['dogs','Dogs'],['city','City'],['night','After dark'],['still','Still life'],['reels','Reels']];
   const NAME = Object.fromEntries(CHAPTERS);
   const ISO = { 100: { density: 1.5, size: 1.0, sw: 260 }, 400: { density: 1, size: 1.35, sw: 210 }, 3200: { density: .42, size: 2.4, sw: 130 } };
 
   // ---------- captions: real metadata only ----------
-  const src = (p, s = 'l') => p.src || `photos/${s}/${encodeURIComponent(p.id)}.jpg`;
+  // a reel is drawn from its poster photo
+  const src = (p, s = 'l') => p.src || `photos/${s}/${encodeURIComponent(p.poster || p.id)}.jpg`;
+  // Reels (photos/reels.json): the last chapter. Each is a frame with a Play button (silver/reel.js).
+  let REELS = [], reelBase = '';
+  const items = () => ALL.concat(REELS);
+  const dur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+  const playReel = it => { hideFix(true); window.reels?.open(it.reel, reelBase); };
   // 3D view: photos with a splat scene (photos/splats.json, written by npm run splats)
   let splatBase = '';
   const has3d = p => p.splat && window.splat3d?.supported;
@@ -115,7 +121,7 @@
   function buildSeq() {
     seq = [];
     for (const [g] of CHAPTERS) {
-      const ps = ALL.filter(p => p.group === g);
+      const ps = items().filter(p => p.group === g);
       if (!ps.length || (filter !== 'all' && filter !== g)) continue;
       if (filter === 'all') seq.push({ chapter: g, count: ps.length });
       seq.push(...ps);
@@ -142,7 +148,7 @@
     if (it.chapter) {
       const n = CHAPTERS.findIndex(c => c[0] === it.chapter) + 1;
       words(mob() ? NAME[it.chapter].toUpperCase().split(' ') : [NAME[it.chapter].toUpperCase()], .7);
-      setCap(`<div class="n">${String(n).padStart(2, '0')}<small>chapter</small></div><div class="t">${NAME[it.chapter]}</div><div class="s">${it.count} photographs</div>`, `Chapter: ${NAME[it.chapter]}`);
+      setCap(`<div class="n">${String(n).padStart(2, '0')}<small>chapter</small></div><div class="t">${NAME[it.chapter]}</div><div class="s">${it.chapter === 'reels' ? `${it.count} films, cut to music · sound on` : `${it.count} photographs`}</div>`, `Chapter: ${NAME[it.chapter]}`);
     } else {
       const im = await load(it); if (my !== token) return;
       if (!im) { setCap(`<div class="t">${title(it)}</div><div class="s">This photograph could not be loaded.</div>`, title(it)); return; }
@@ -152,7 +158,12 @@
       const ok = sample(im, sw, sh, rect, it.tone === 'color');
       preloadPrint(it);
       if (!ok) { live = 0; dust(0); showFix(true); }
-      const pos = seq.slice(0, idx + 1).filter(x => !x.chapter).length, tot = seq.filter(x => !x.chapter).length;
+      const pos = seq.slice(0, idx + 1).filter(x => !x.chapter && !x.reel).length, tot = seq.filter(x => !x.chapter && !x.reel).length;
+      if (it.reel) {
+        const r = it.reel;
+        setCap(`<div class="n">${dur(r.duration)}<small>reel</small></div><div class="t">${r.name} reel</div><div class="s">${r.film} · ${r.photos} photographs, cut to music</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div><div class="btns"><button class="origBtn" data-reel>Play · sound on</button></div>`,
+          `${r.name} reel. ${r.film}, ${r.photos} photographs, cut to music`);
+      } else
       setCap(`<div class="n">${String(pos).padStart(2, '0')}<small>/ ${tot}</small></div><div class="t">${title(it)}</div><div class="s">${line(it)}</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div><div class="btns">${it.original ? `<button class="origBtn" data-orig>Original · ${it.mb} MB</button>` : ''}${has3d(it) ? `<button class="origBtn" data-3d>3D · ${it.splat.mb} MB</button>` : ''}</div>`,
         `${title(it)}. ${line(it)}`);
       if (!opts.keepHash) history.replaceState(null, '', '#' + encodeURIComponent(it.id));
@@ -255,7 +266,7 @@
   const step = d => { if (idx === -1 && d < 0) return; if (idx === seq.length - 1 && d > 0) return intro(); if (idx === 0 && d < 0) return intro(); go(idx + d); };
   let acc = 0, lock = 0;
   addEventListener('wheel', e => {
-    if (e.target.closest('.panel') || viewerOn() || window.splat3d?.isOpen()) return;
+    if (e.target.closest('.panel') || viewerOn() || window.splat3d?.isOpen() || window.reels?.isOpen()) return;
     e.preventDefault(); const now = performance.now(); if (now < lock) return;
     acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (Math.abs(acc) > 40) { step(acc > 0 ? 1 : -1); acc = 0; lock = now + 650; }
@@ -263,6 +274,13 @@
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (viewerOn()) { if (e.key === 'Escape') closeViewer(); else if (e.key === '0') vFit(); return; }
+    if (window.reels?.isOpen()) {
+      if (e.key === 'Escape') window.reels.close();
+      else if (e.key === ' ' || e.key === 'k' || e.key === 'p' || e.key === 'P') { e.preventDefault(); window.reels.toggle(); }
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); window.reels.seek(e.key === 'ArrowRight' ? 5 : -5); }
+      return;
+    }
+    if ((e.key === 'p' || e.key === 'P' || e.key === 'Enter') && seq[idx]?.reel && !e.target.closest('button,a')) { e.preventDefault(); return playReel(seq[idx]); }
     if (window.splat3d?.isOpen()) { if (e.key === 'Escape' || e.key === 'd' || e.key === 'D') window.splat3d.close(); return; }
     if (e.key === 'Escape') { if (document.querySelector('.panel.on')) return closePanels(); return hideFix(true); }
     if ((e.key === 'o' || e.key === 'O') && seq[idx]?.original) return openViewer(seq[idx]);
@@ -279,7 +297,7 @@
   // ---------- chapters, scale, index ----------
   const tabs = $('#tabs');
   function buildTabs() {
-    const present = CHAPTERS.filter(([g]) => ALL.some(p => p.group === g));
+    const present = CHAPTERS.filter(([g]) => items().some(p => p.group === g));
     tabs.innerHTML = [['all', 'All'], ...present].map(([k, l]) => `<button data-k="${k}" aria-pressed="${k === filter}">${l}</button>`).join('');
   }
   tabs.addEventListener('click', e => {
@@ -339,6 +357,7 @@
     if (!seq[idx]) return;
     if (e.target.closest('[data-orig]')) openViewer(seq[idx]);
     else if (e.target.closest('[data-3d]')) { hideFix(true); open3d(seq[idx]); }
+    else if (e.target.closest('[data-reel]')) playReel(seq[idx]);
   });
 
   // ---------- original: full resolution, zoom and pan ----------
@@ -408,6 +427,14 @@
       const r3 = await fetch('photos/splats.json');
       if (r3.ok) { const m = await r3.json(); splatBase = m.base; for (const p of ALL) p.splat = m.photos[p.id] || null; }
     } catch {}
+    // reels are optional too: without the list there is no Reels chapter
+    try {
+      const rr = await fetch('photos/reels.json');
+      if (rr.ok) {
+        const m = await rr.json(); reelBase = m.base;
+        REELS = m.reels.map(r => { const p = ALL.find(x => x.id === r.poster); return p && { id: r.id, reel: r, group: 'reels', poster: r.poster, w: p.w, h: p.h, tone: r.tone, source: `${r.name} reel` }; }).filter(Boolean);
+      }
+    } catch {}
   }
 
   if (matchMedia('(hover: none)').matches) $('#hint').textContent = 'swipe to develop';
@@ -418,7 +445,7 @@
     try { await data(); } catch (e) { $('#cap').innerHTML = '<div class="t">The photographs could not be loaded.</div><div class="s">Try reloading the page.</div>'; console.error(e); return; }
     buildTabs(); buildSeq(); about();
     await document.fonts.load('900 100px "Big Shoulders Display"').catch(() => {});
-    const h = decodeURIComponent(location.hash.slice(1)); const at = h ? seq.findIndex(p => p.id === h) : -1;
+    const h = decodeURIComponent(location.hash.slice(1)); const at = h ? seq.findIndex(p => p.id === h) : -1;   // reels too: /#reel-silver
     at >= 0 ? go(at, { keepHash: true }) : intro();
     requestAnimationFrame(tick);
   }

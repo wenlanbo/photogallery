@@ -48,3 +48,6 @@ images/
 
 # 3D splat scenes: made by scripts/make-splats.py, kept locally and on Cloudflare R2 (npm run splats), not in git
 splats/
+
+# Reel videos: encoded here, served from Cloudflare R2 (npm run reels), not in git
+reels/

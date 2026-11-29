@@ -39,7 +39,7 @@
     </div>
     <button class="printBtn" id="printBtn" aria-pressed="false">Print</button>
     <div class="count" id="count"></div>
-    <div class="keys"><kbd>scroll</kbd> or <kbd>← →</kbd> next frame<br><kbd>move</kbd> to stir the grains<br><kbd>hold</kbd> or <kbd>F</kbd> to see the print · <kbd>O</kbd> original · <kbd>D</kbd> 3D · <kbd>I</kbd> index</div>
+    <div class="keys"><kbd>scroll</kbd> or <kbd>← →</kbd> next frame<br><kbd>move</kbd> to stir the grains<br><kbd>hold</kbd> or <kbd>F</kbd> to see the print · <kbd>O</kbd> original · <kbd>D</kbd> 3D · <kbd>P</kbd> play reel · <kbd>I</kbd> index</div>
   </div>
 
   <nav class="scale" id="scale" aria-label="All frames"></nav>
@@ -78,8 +78,18 @@
     </div>
   </div>
 
+  <div class="viewer reelv loading" id="reel" role="dialog" aria-modal="true" aria-label="Reel" hidden>
+    <video id="rv" playsinline preload="auto"></video>
+    <div class="vbar">
+      <span id="rinfo"></span>
+      <span class="rline" id="rline" aria-hidden="true"><i></i></span>
+      <span class="vtools"><span id="rtime"></span><button id="rclose">Close (Esc)</button></span>
+    </div>
+  </div>
+
   <noscript><div class="fallback">This site draws photographs with JavaScript. The <a href="classic.html">classic gallery</a> works without it.</div></noscript>
   <script src="silver/splat.js"></script>
+  <script src="silver/reel.js"></script>
   <script src="silver/silver.js"></script>
 </body>
 </html>
