@@ -88,11 +88,11 @@ button:focus-visible,a:focus-visible{outline:1px solid var(--fg);outline-offset:
 .cap .origBtn{pointer-events:auto;margin-top:12px;border:1px solid var(--faint);padding:7px 12px;min-height:40px;font:400 12px var(--m);color:var(--fg)}
 .cap .origBtn:hover{background:var(--fg);color:var(--bg)}
 .cap .btns{display:flex;gap:8px}
-/* 3D view: the photograph and its depth map, drawn with WebGL (silver/depth.js) */
-.depth{cursor:grab}
-.depth canvas{position:absolute;touch-action:none}
-.depth.loading canvas{opacity:0}
-.depth.loading #dinfo:after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;background:var(--fg);animation:blink 1s steps(2) infinite}
+/* 3D view: the photograph as a splat scene, drawn with PlayCanvas (silver/splat.js) */
+.splat{cursor:grab}
+.splat canvas{position:absolute;touch-action:none}
+.splat.loading canvas{opacity:0}
+.splat.loading #sinfo:after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;background:var(--fg);animation:blink 1s steps(2) infinite}
 /* original viewer: the full-size file, zoom and pan */
 .viewer{position:fixed;inset:0;z-index:8;background:#050505;overflow:hidden;cursor:grab;touch-action:none}
 .viewer:active{cursor:grabbing}

@@ -12,9 +12,10 @@
 
   // ---------- captions: real metadata only ----------
   const src = (p, s = 'l') => p.src || `photos/${s}/${encodeURIComponent(p.id)}.jpg`;
-  // 3D view: photos with a depth map (photos/d/depth.json, made by scripts/make-depth.py)
-  const has3d = p => p.depth && window.depth3d?.supported;
-  const open3d = it => window.depth3d.open({ img: src(it), depth: `photos/d/${encodeURIComponent(it.id)}.png` }, `${title(it)} · 3D`);
+  // 3D view: photos with a splat scene (photos/splats.json, written by npm run splats)
+  let splatBase = '';
+  const has3d = p => p.splat && window.splat3d?.supported;
+  const open3d = it => window.splat3d.open({ url: splatBase + encodeURIComponent(it.id) + '.sog', fov: it.splat.fov, z: it.splat.z, aspect: it.w / it.h }, `${title(it)} · 3D`);
   const title = p => p.roll ? 'Film' : (p.source || 'Photograph');
   const when = p => { if (!p.date) return ''; const [y, m, d] = p.date.split('-'); return `${+d} ${MONTH[m - 1]} ${y}`; };
   const how = p => p.roll ? p.source : p.source === 'Instax print' ? 'phone snapshot of the print' : (p.lens || '');
@@ -152,7 +153,7 @@
       preloadPrint(it);
       if (!ok) { live = 0; dust(0); showFix(true); }
       const pos = seq.slice(0, idx + 1).filter(x => !x.chapter).length, tot = seq.filter(x => !x.chapter).length;
-      setCap(`<div class="n">${String(pos).padStart(2, '0')}<small>/ ${tot}</small></div><div class="t">${title(it)}</div><div class="s">${line(it)}</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div><div class="btns">${it.original ? `<button class="origBtn" data-orig>Original · ${it.mb} MB</button>` : ''}${has3d(it) ? '<button class="origBtn" data-depth>3D</button>' : ''}</div>`,
+      setCap(`<div class="n">${String(pos).padStart(2, '0')}<small>/ ${tot}</small></div><div class="t">${title(it)}</div><div class="s">${line(it)}</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div><div class="btns">${it.original ? `<button class="origBtn" data-orig>Original · ${it.mb} MB</button>` : ''}${has3d(it) ? `<button class="origBtn" data-3d>3D · ${it.splat.mb} MB</button>` : ''}</div>`,
         `${title(it)}. ${line(it)}`);
       if (!opts.keepHash) history.replaceState(null, '', '#' + encodeURIComponent(it.id));
     }
@@ -250,7 +251,7 @@
   const step = d => { if (idx === -1 && d < 0) return; if (idx === seq.length - 1 && d > 0) return intro(); if (idx === 0 && d < 0) return intro(); go(idx + d); };
   let acc = 0, lock = 0;
   addEventListener('wheel', e => {
-    if (e.target.closest('.panel') || viewerOn() || window.depth3d?.isOpen()) return;
+    if (e.target.closest('.panel') || viewerOn() || window.splat3d?.isOpen()) return;
     e.preventDefault(); const now = performance.now(); if (now < lock) return;
     acc += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
     if (Math.abs(acc) > 40) { step(acc > 0 ? 1 : -1); acc = 0; lock = now + 650; }
@@ -258,7 +259,7 @@
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (viewerOn()) { if (e.key === 'Escape') closeViewer(); else if (e.key === '0') vFit(); return; }
-    if (window.depth3d?.isOpen()) { if (e.key === 'Escape' || e.key === 'd' || e.key === 'D') window.depth3d.close(); return; }
+    if (window.splat3d?.isOpen()) { if (e.key === 'Escape' || e.key === 'd' || e.key === 'D') window.splat3d.close(); return; }
     if (e.key === 'Escape') { if (document.querySelector('.panel.on')) return closePanels(); return hideFix(true); }
     if ((e.key === 'o' || e.key === 'O') && seq[idx]?.original) return openViewer(seq[idx]);
     if ((e.key === 'd' || e.key === 'D') && seq[idx] && has3d(seq[idx])) { hideFix(true); return open3d(seq[idx]); }
@@ -333,7 +334,7 @@
   $('#cap').addEventListener('click', e => {
     if (!seq[idx]) return;
     if (e.target.closest('[data-orig]')) openViewer(seq[idx]);
-    else if (e.target.closest('[data-depth]')) { hideFix(true); open3d(seq[idx]); }
+    else if (e.target.closest('[data-3d]')) { hideFix(true); open3d(seq[idx]); }
   });
 
   // ---------- original: full resolution, zoom and pan ----------
@@ -398,8 +399,11 @@
   async function data() {
     const r = await fetch('photos/photos.json'); if (!r.ok) throw new Error('manifest ' + r.status);
     ALL = await r.json();
-    // depth maps are optional: without the list the site just has no 3D button
-    try { const d = await fetch('photos/d/depth.json'); if (d.ok) { const ids = new Set(await d.json()); for (const p of ALL) p.depth = ids.has(p.id); } } catch {}
+    // 3D scenes are optional: without the list the site just has no 3D button
+    try {
+      const r3 = await fetch('photos/splats.json');
+      if (r3.ok) { const m = await r3.json(); splatBase = m.base; for (const p of ALL) p.splat = m.photos[p.id] || null; }
+    } catch {}
   }
 
   if (matchMedia('(hover: none)').matches) $('#hint').textContent = 'swipe to develop';

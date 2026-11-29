@@ -45,3 +45,6 @@ coverage/
 
 # Full-size originals: kept locally and on Cloudflare R2 (npm run originals), not in git
 images/
+
+# 3D splat scenes: made by scripts/make-splats.py, kept locally and on Cloudflare R2 (npm run splats), not in git
+splats/
