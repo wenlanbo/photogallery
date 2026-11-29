@@ -8,6 +8,7 @@
 - `photos/photos.json`: metadata for every photo (camera, lens, date, roll/frame, chapter)
 - `photos/l/` (1600px) and `photos/s/` (480px): web copies of `images/`
 - `photos/groups.json`: which chapter each photo belongs to (people, dogs, city, night, still). Anything not listed is people.
+- `photos/d/`: depth maps for the 3D view (`silver/depth.js`, D key). Made by `scripts/make-depth.py` with Apple's [SHARP](https://github.com/apple/ml-sharp) model; needs a CUDA GPU.
 
 ### Adding or replacing photos
 

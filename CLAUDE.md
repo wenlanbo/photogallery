@@ -9,6 +9,7 @@ Personal photography portfolio: people, dogs, New York; part film, mostly Leica 
 - `frame*.html`, `api/frame*.js`, `MiniKitApp.jsx`, `farcaster.json`, `.well-known/`: Farcaster frame / Base mini-app. Unrelated to the homepage.
 - `images/`: the original photos (3–34 MB each, about 2.9 GB). Git-ignored since 2026-11-22 (older commits still contain the first 123). They live on the user's computer (source folder `D:\Film website`) and on R2. Excluded from Vercel deploys by `.vercelignore`. On a fresh clone `images/` is empty. `npm run photos` needs it, so copy the originals back first.
 - `photos/`: generated, committed web copies. `l/` is 1600px, `s/` is 480px. `photos.json` is the manifest the site reads.
+- 3D view (added 2026-11-29): `photos/d/<id>.png` are depth maps (800px, white = near) and `photos/d/depth.json` lists the ids that have one. `scripts/make-depth.py` makes them from `photos/l/` with Apple's SHARP model, cloned at `~/personal/ml-sharp`; it needs that repo's `.venv` and the CUDA 12.8 toolkit (see the script header for the command; about 11 s a photo on the RTX 4060 Ti). `silver/depth.js` is the WebGL viewer: the **3D** button next to Original, or the D key. Drag to look around; on phones, tilt (iOS asks for motion access on the first tap). Photos missing from `depth.json` just have no 3D button. If the depth-map look isn't good enough, the user's fallback plan is real compressed Gaussian splats (about 5–8 MB per photo, hosted on R2).
 - `photos/groups.json`: hand-edited chapter per original file (people, dogs, city, night, still). A value can also be an object, `{chapter, source, film}`, to override metadata.
 - `scripts/build-photos.mjs` (`npm run photos`): rebuilds `photos/` from `images/` (needs the sharp and exifr devDependencies). With `ORIGINALS_URL` set in `.env`, it adds `original`, `ow`, `oh` and `mb` per photo.
 - `scripts/upload-originals.mjs` (`npm run originals`): uploads originals to Cloudflare R2 bucket `wenlanbo-originals` via the wrangler CLI (user's `npx wrangler@4 login`; S3 keys optional). Public URL: `https://pub-367905ef1bbf44d3a8e8c2c783a59d26.r2.dev/` (in `.env` as `ORIGINALS_URL`). `scripts/originals-uploaded.json` records what's uploaded. Originals are served from R2, never from Vercel (too big: Blob Hobby has 1 GB storage and 10 GB transfer a month). The site's Original button / O key opens a zoomable full-resolution viewer; it's hidden when the manifest has no `original` links.
@@ -23,6 +24,7 @@ Full routine (the user may send a Windows folder path; read it from WSL as `/mnt
 1. Copy the JPGs into `images/`. Ask before overwriting a file with the same name, and ask whether old photos should go when re-uploading the whole gallery. HEIC/RAW/PNG/BMP aren't handled by the scripts; convert to JPG first (sharp reads PNG; BMP needs a small decoder, as sharp can't read it).
 2. `npm run originals` uploads new or changed originals to R2 (digital first, then film).
 3. `npm run photos` makes web copies and the manifest. It only links originals recorded in `scripts/originals-uploaded.json`, so it never links a missing file.
+   Then run `scripts/make-depth.py` (no arguments; it only does photos without a depth map) so new photos get the 3D view.
 4. Sort new photos into chapters by looking at them, confirm with the user, and re-run `npm run photos`.
 
 Put the JPGs in `images/` and run `npm run photos`. Read its output: new files without a chapter default to people, and unidentified sources are listed. Assign chapters in `groups.json`, then re-run. When asked to sort photos, look at them (make a contact sheet with sharp) rather than guessing from filenames.
@@ -40,6 +42,7 @@ The homepage shows only what is in `photos.json`. The "Recently added" section, 
 - The user removed the stats lede on the opening screen and trimmed the About facts to Frames / Film ("N, on 35mm colour and monochrome") / Digital. Don't add counts like Instax or black & white back.
 
 ## Gotchas
+- `npm run photos` deletes web copies whose original isn't in `images/`. On 2026-11-29 `images/` held only 150 of the 273 originals, so copy them all back before running it.
 - `vercel.json` uses an explicit `builds` list. Any new static file or folder must be added there or it won't deploy (already listed: `silver/**`, `photos/**`, `classic.html`).
 - The canvas reads pixels (`getImageData`), so pages must be opened over http, not `file://`, or the canvas is tainted. When it can't read pixels it falls back to showing the real photo.
 - Performance: grain count scales with screen size (up to about 46k at ISO 400) and drops automatically if frames run slow. Drawing stops once the picture settles. Keep that idle path when editing the render loop.

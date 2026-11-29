@@ -38,7 +38,7 @@
     </div>
     <button class="printBtn" id="printBtn" aria-pressed="false">Print</button>
     <div class="count" id="count"></div>
-    <div class="keys"><kbd>scroll</kbd> or <kbd>← →</kbd> next frame<br><kbd>move</kbd> to stir the grains<br><kbd>hold</kbd> or <kbd>F</kbd> to see the print · <kbd>O</kbd> original · <kbd>I</kbd> index</div>
+    <div class="keys"><kbd>scroll</kbd> or <kbd>← →</kbd> next frame<br><kbd>move</kbd> to stir the grains<br><kbd>hold</kbd> or <kbd>F</kbd> to see the print · <kbd>O</kbd> original · <kbd>D</kbd> 3D · <kbd>I</kbd> index</div>
   </div>
 
   <nav class="scale" id="scale" aria-label="All frames"></nav>
@@ -69,7 +69,16 @@
     </div>
   </div>
 
+  <div class="viewer depth loading" id="depth" role="dialog" aria-modal="true" aria-label="Photograph in 3D" hidden>
+    <canvas id="dcv" aria-label="Photograph in 3D. Drag, or tilt your phone, to look around."></canvas>
+    <div class="vbar dbar">
+      <span id="dinfo"></span>
+      <span class="vtools"><button id="dclose">Close (Esc)</button></span>
+    </div>
+  </div>
+
   <noscript><div class="fallback">This site draws photographs with JavaScript. The <a href="classic.html">classic gallery</a> works without it.</div></noscript>
+  <script src="silver/depth.js"></script>
   <script src="silver/silver.js"></script>
 </body>
 </html>
