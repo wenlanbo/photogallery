@@ -8,6 +8,13 @@
 - `photos/photos.json`: metadata for every photo (camera, lens, date, roll/frame, chapter)
 - `photos/l/` (1600px) and `photos/s/` (480px): web copies of `images/`
 - `photos/groups.json`: which chapter each photo belongs to (people, dogs, city, night, still). Anything not listed is people.
+- `silver/splat.js`, `photos/splats.json`: the 3D view (D key). Each photo becomes a 3D Gaussian splat scene, predicted by Apple's [SHARP](https://github.com/apple/ml-sharp) model (`scripts/make-splats.py`, needs a CUDA GPU) and uploaded to R2 (`npm run splats`).
+
+### 3D view: R2 CORS
+The scenes are fetched by script, so the bucket must allow the site's origin. Once, in the Cloudflare dashboard (R2 → bucket → Settings → CORS policy) or with wrangler:
+```json
+[{ "AllowedOrigins": ["https://w.enlan.bo", "http://localhost:3000"], "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 86400 }]
+```
 
 ### Adding or replacing photos
 
