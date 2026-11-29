@@ -2,8 +2,8 @@
  "base": "https://pub-367905ef1bbf44d3a8e8c2c783a59d26.r2.dev/reels/",
  "reels": [
   { "id": "reel-silver", "name": "Silver", "tone": "bw", "film": "Black & white film", "photos": 52, "duration": 77.9,
-    "poster": "000001400038", "files": { "1080": "silver-1080.mp4", "720": "silver-720.mp4" } },
+    "poster": "000040360030", "files": { "1080": "silver-1080.mp4", "720": "silver-720.mp4" } },
   { "id": "reel-colour", "name": "Colour", "tone": "color", "film": "Colour film", "photos": 73, "duration": 143,
-    "poster": "000030030011", "files": { "1080": "colour-1080.mp4", "720": "colour-720.mp4" } }
+    "poster": "000040", "files": { "1080": "colour-1080.mp4", "720": "colour-720.mp4" } }
  ]
 }

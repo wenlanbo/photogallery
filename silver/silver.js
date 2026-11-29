@@ -148,7 +148,7 @@
     if (it.chapter) {
       const n = CHAPTERS.findIndex(c => c[0] === it.chapter) + 1;
       words(mob() ? NAME[it.chapter].toUpperCase().split(' ') : [NAME[it.chapter].toUpperCase()], .7);
-      setCap(`<div class="n">${String(n).padStart(2, '0')}<small>chapter</small></div><div class="t">${NAME[it.chapter]}</div><div class="s">${it.chapter === 'reels' ? `${it.count} films, cut to music · sound on` : `${it.count} photographs`}</div>`, `Chapter: ${NAME[it.chapter]}`);
+      setCap(`<div class="n">${String(n).padStart(2, '0')}<small>chapter</small></div><div class="t">${NAME[it.chapter]}</div><div class="s">${it.chapter === 'reels' ? `${it.count} films · sound on` : `${it.count} photographs`}</div>`, `Chapter: ${NAME[it.chapter]}`);
     } else {
       const im = await load(it); if (my !== token) return;
       if (!im) { setCap(`<div class="t">${title(it)}</div><div class="s">This photograph could not be loaded.</div>`, title(it)); return; }
@@ -161,8 +161,8 @@
       const pos = seq.slice(0, idx + 1).filter(x => !x.chapter && !x.reel).length, tot = seq.filter(x => !x.chapter && !x.reel).length;
       if (it.reel) {
         const r = it.reel;
-        setCap(`<div class="n">${dur(r.duration)}<small>reel</small></div><div class="t">${r.name} reel</div><div class="s">${r.film} · ${r.photos} photographs, cut to music</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div><div class="btns"><button class="origBtn" data-reel>Play · sound on</button></div>`,
-          `${r.name} reel. ${r.film}, ${r.photos} photographs, cut to music`);
+        setCap(`<div class="n">${dur(r.duration)}<small>reel</small></div><div class="t">${r.name} reel</div><div class="s">${r.film} · ${r.photos} photographs</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div><div class="btns"><button class="origBtn" data-reel>Play · sound on</button></div>`,
+          `${r.name} reel. ${r.film}, ${r.photos} photographs`);
       } else
       setCap(`<div class="n">${String(pos).padStart(2, '0')}<small>/ ${tot}</small></div><div class="t">${title(it)}</div><div class="s">${line(it)}</div><div class="k">${it.tone === 'color' ? '<i>Dye clouds</i> · colour' : '<i>Silver</i> · black &amp; white'}</div><div class="btns">${it.original ? `<button class="origBtn" data-orig>Original · ${it.mb} MB</button>` : ''}${has3d(it) ? `<button class="origBtn" data-3d>3D · ${it.splat.mb} MB</button>` : ''}</div>`,
         `${title(it)}. ${line(it)}`);
