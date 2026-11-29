@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reels · A Screening</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* A · Screening: a quiet black room. Two titles, set like a cinema programme; the reel plays whole, with only a hairline */
+.room{position:fixed;inset:0;display:grid;align-content:center;padding:0 22px}
+.reel{display:grid;grid-template-columns:auto 1fr;align-items:end;gap:0 28px;padding:18px 0;border-top:1px solid var(--faint);text-align:left;width:100%}
+.reel:last-child{border-bottom:1px solid var(--faint)}
+.reel b{font:900 clamp(84px,15vw,230px)/.78 var(--d);letter-spacing:-.005em;text-transform:uppercase;color:var(--fg);transition:color .3s}
+.reel .meta{color:var(--dim);padding-bottom:6px;display:grid;gap:2px}
+.reel .meta i{font-style:normal;color:var(--fg)}
+@media (hover:hover){.reel:hover b{color:#fff}.room:hover .reel:not(:hover) b{color:#8a867e}}
+.reel:focus-visible b{color:#fff}
+.peek{position:fixed;right:22px;top:72px;width:min(34vw,480px);aspect-ratio:16/9;opacity:0;transition:opacity .4s;pointer-events:none}
+.peek.on{opacity:1}
+.peek video{width:100%;height:100%;object-fit:contain}
+.note{position:fixed;left:22px;bottom:18px;color:var(--dim)}
+/* playing */
+.play{position:fixed;inset:0;background:#000;display:none;z-index:20}
+.play.on{display:block}
+.play video{position:absolute;inset:0 0 52px;width:100%;height:calc(100% - 52px);object-fit:contain}
+.bar{position:absolute;left:22px;right:22px;bottom:0;height:52px;display:flex;align-items:center;gap:18px;color:var(--dim);transition:opacity .5s}
+.bar .t{color:var(--fg);min-width:7ch}
+.bar .line{flex:1;height:1px;background:var(--faint);position:relative}
+.bar .line i{position:absolute;left:0;top:-.5px;height:2px;background:var(--fg);width:0}
+.play.idle .bar{opacity:0}
+@media (max-width:600px){
+  .reel{grid-template-columns:1fr;gap:10px}
+  .reel .meta{padding:0}
+  .peek{display:none}
+  .play video{inset:0 0 64px;height:calc(100% - 64px)}
+  .bar{height:64px;left:16px;right:16px;gap:12px}
+}
+</style></head><body>
+<header class="brand"><h1>WEN</h1><nav><span>Index</span><span>About</span><span class="on">Reels</span></nav></header>
+<button class="close">Close (Esc)</button>
+<main class="room">
+  <button class="reel" data-k="bw"><b>Silver</b><span class="meta"><i>Black &amp; white film</i><span>54 frames · 1:18 · sound on</span></span></button>
+  <button class="reel" data-k="colour"><b>Colour</b><span class="meta"><i>Colour film</i><span>72 frames · 2:23 · sound on</span></span></button>
+</main>
+<div class="peek"><video muted loop playsinline preload="none"></video></div>
+<div class="play"><video playsinline></video><div class="bar"><span class="name"></span><span class="t">0:00</span><span class="line"><i></i></span><span>1:18</span><button class="x">Esc</button></div></div>
+<script>
+const EXT = document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';  // drafts: WebM where H.264 isn't available
+const $ = s => document.querySelector(s), peek = $('.peek'), pv = $('.peek video'), play = $('.play'), v = $('.play video');
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+document.querySelectorAll('.reel').forEach(b => {
+  b.addEventListener('mouseenter', () => { pv.src = `media/${b.dataset.k}` + '.' + EXT + '#t=20'; pv.play().catch(() => {}); peek.classList.add('on'); });
+  b.addEventListener('mouseleave', () => { peek.classList.remove('on'); pv.pause(); });
+  b.addEventListener('click', () => open(b.dataset.k, b.querySelector('b').textContent));
+});
+function open(k, name) {
+  v.src = `media/${k}.${EXT}`; $('.name').textContent = name; play.classList.add('on'); v.play().catch(() => {});
+  v.onloadedmetadata = () => $('.bar span:nth-child(4)').textContent = fmt(v.duration);
+}
+v.ontimeupdate = () => { $('.t').textContent = fmt(v.currentTime); $('.line i').style.width = (v.currentTime / v.duration * 100) + '%'; };
+$('.line').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); v.currentTime = (e.clientX - r.left) / r.width * v.duration; };
+const shut = () => { v.pause(); play.classList.remove('on'); };
+$('.x').onclick = shut; addEventListener('keydown', e => { if (e.key === 'Escape') shut(); if (e.key === ' ' && play.classList.contains('on')) { e.preventDefault(); v.paused ? v.play() : v.pause(); } });
+v.onclick = () => v.paused ? v.play() : v.pause();
+let it; const wake = () => { play.classList.remove('idle'); clearTimeout(it); it = setTimeout(() => play.classList.add('idle'), 2200); };
+play.addEventListener('pointermove', wake); play.addEventListener('pointerdown', wake);
+if (location.hash === '#play') open('bw', 'Silver');
+</script>
+</body></html>

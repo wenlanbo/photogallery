@@ -8,7 +8,8 @@
     "dev": "node server.js",
     "photos": "node scripts/build-photos.mjs",
     "originals": "node scripts/upload-originals.mjs",
-    "splats": "node scripts/upload-splats.mjs"
+    "splats": "node scripts/upload-splats.mjs",
+    "reels": "node scripts/upload-reels.mjs"
   },
   "dependencies": {
     "@farcaster/miniapp-sdk": "^0.1.7",

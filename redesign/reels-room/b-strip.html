@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reels · B Contact strip</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Martian+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+/* B · Contact strip: each reel is the strip of its own edit, every frame in cut order. Playing, the strip is the timeline. */
+.room{position:fixed;inset:0;display:grid;align-content:center;gap:56px}
+.reel{display:block;width:100%;text-align:left}
+.edge{display:flex;justify-content:space-between;padding:0 22px 8px;color:var(--dim)}
+.edge b{font:900 30px/1 var(--d);text-transform:uppercase;letter-spacing:.03em;color:var(--fg)}
+.strip{display:flex;gap:6px;padding:10px 0;background:#000;overflow:hidden;position:relative}
+.strip .run{display:flex;gap:6px;animation:run linear infinite;flex:none}
+.strip img{height:clamp(84px,13vh,132px);display:block;flex:none}
+.strip:before,.strip:after{content:"";position:absolute;left:0;right:0;height:5px;z-index:1;background:repeating-linear-gradient(90deg,transparent 0 10px,#1b1a18 10px 18px)}
+.strip:before{top:1px}.strip:after{bottom:1px}
+@keyframes run{to{transform:translateX(-50%)}}
+.reel:hover .strip .run{animation-play-state:paused}
+.reel:hover .edge b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+/* playing */
+.play{position:fixed;inset:0;background:#000;display:none;z-index:20}
+.play.on{display:block}
+.play video{position:absolute;left:0;right:0;top:0;width:100%;height:calc(100% - 150px);object-fit:contain}
+.tl{position:absolute;left:0;right:0;bottom:0;height:150px;padding-top:12px}
+.tl .edge{padding-bottom:10px}
+.tl .edge .t{color:var(--fg)}
+.tl .strip{overflow:hidden}
+.tl .track{display:flex;gap:4px;transition:transform .5s cubic-bezier(.2,.8,.2,1);padding-left:50vw}
+.tl .track img{height:84px;opacity:.38;cursor:pointer;transition:opacity .3s}
+.tl .track img.now{opacity:1;outline:1px solid var(--fg);outline-offset:2px}
+.tl .track img:hover{opacity:.8}
+@media (max-width:600px){
+  .room{gap:40px}.edge{padding:0 16px 8px}.edge b{font-size:24px}
+  .play video{height:calc(100% - 130px)}.tl{height:130px}.tl .track img{height:64px}
+}
+</style></head><body>
+<header class="brand"><h1>WEN</h1><nav><span>Index</span><span>About</span><span class="on">Reels</span></nav></header>
+<button class="close">Close (Esc)</button>
+<main class="room"></main>
+<div class="play"><video playsinline></video><div class="tl"><div class="edge"><span><b class="name"></b></span><span><span class="t">0:00</span> / <span class="d"></span> · <span class="f"></span></span></div><div class="strip"><div class="track"></div></div></div></div>
+<script>
+const EXT = document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"') ? 'mp4' : 'webm';  // drafts: WebM where H.264 isn't available
+const $ = s => document.querySelector(s);
+const R = [{ k: 'bw', name: 'Silver', what: 'Black & white film', n: 55 }, { k: 'colour', name: 'Colour', what: 'Colour film', n: 73 }];
+const imgs = (r, cls = '', n = r.n) => Array.from({ length: n }, (_, i) => `<img ${cls} data-i="${i}" src="media/${r.k}-cuts-trim/${String(i + 1).padStart(3, '0')}.jpg" alt="">`).join('');
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+$('.room').innerHTML = R.map((r, j) => `<button class="reel" data-j="${j}"><div class="edge"><span><b>${r.name}</b></span><span>${r.what} · ${r.n - 1} frames · ${j ? '2:23' : '1:18'}</span></div>
+  <div class="strip"><div class="run" style="animation-duration:${r.n * 2.2}s;${j ? 'animation-direction:reverse;animation-delay:-40s' : ''}">${imgs(r, '', r.n - 1)}${imgs(r, '', r.n - 1)}</div></div></button>`).join('');
+const v = $('.play video'), track = $('.track'); let cuts = [], cur = -1, reel;
+document.querySelectorAll('.reel').forEach(b => b.onclick = () => open(R[+b.dataset.j]));
+async function open(r) {
+  reel = r; cuts = await (await fetch(`media/${r.k}-cuts.json`)).json(); cur = -1;
+  track.innerHTML = imgs(r); $('.name').textContent = r.name; $('.play').classList.add('on');
+  v.src = `media/${r.k}.${EXT}`; v.play().catch(() => {});
+}
+v.onloadedmetadata = () => $('.d').textContent = fmt(v.duration);
+v.ontimeupdate = () => {
+  $('.t').textContent = fmt(v.currentTime);
+  let i = 0; while (i + 1 < cuts.length && cuts[i + 1] <= v.currentTime + .05) i++;
+  if (i === cur) return; cur = i;
+  track.querySelectorAll('img').forEach((im, k) => im.classList.toggle('now', k === i));
+  const im = track.children[i]; track.style.transform = `translateX(${-(im.offsetLeft - track.children[0].offsetLeft) - im.offsetWidth / 2}px)`;
+  $('.f').textContent = i < reel.n - 1 ? `frame ${i + 1} of ${reel.n - 1}` : 'end';
+};
+track.onclick = e => { const im = e.target.closest('img'); if (im) { v.currentTime = cuts[+im.dataset.i] + .01; v.play(); } };
+v.onclick = () => v.paused ? v.play() : v.pause();
+const shut = () => { v.pause(); $('.play').classList.remove('on'); };
+addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+if (location.hash === '#play') open(R[0]);
+</script>
+</body></html>
