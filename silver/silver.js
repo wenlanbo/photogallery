@@ -239,6 +239,10 @@
   cv.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; wake(); if (e.pointerType !== 'mouse' && sx != null && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) clearTimeout(holdT); });
   cv.addEventListener('pointerleave', () => { mx = my = -1e4; });
   cv.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; wake(); holdT = setTimeout(() => showFix(false), e.pointerType === 'mouse' ? 160 : 380); });
+  // a long press must not open the browser's menu (Android) or start selecting (iOS)
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  // if the browser takes the touch anyway (pointercancel), end the hold and the stirring cleanly
+  addEventListener('pointercancel', () => { down = false; clearTimeout(holdT); if (!fix.dataset.stay) hideFix(); mx = my = -1e4; sx = null; });
   addEventListener('pointerup', e => {
     down = false; clearTimeout(holdT); if (!fix.dataset.stay) hideFix();
     if (sx != null && e.pointerType !== 'mouse') {

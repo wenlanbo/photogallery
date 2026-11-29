@@ -64,20 +64,44 @@
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 
   // ---------- phone tilt ----------
-  // The resting angle is wherever the phone was held at the first reading, and it drifts slowly
-  // toward the current angle, so a change of posture doesn't leave the view stuck at one side.
+  // Relative rotation: the phone's full orientation (a quaternion, so no gimbal lock when it's held
+  // upright) is compared with its orientation when 3D opened, in the screen's own axes. Turning the
+  // phone left/right orbits left/right, tipping it orbits up/down. Tilting past the range drags the
+  // resting orientation along (a clutch), so coming back responds at once and posture changes don't
+  // leave the view stuck at one side.
+  const RANGE = 15, CLUTCH = 22;                  // degrees of tilt for the full orbit; where the clutch engages
+  const D = Math.PI / 360;                        // degrees → half-angle radians
+  const qmul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+    a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
+  const qconj = q => [q[0], -q[1], -q[2], -q[3]];
+  const slerp = (a, b, t) => {                    // a and b are unit quaternions
+    let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]; if (d < 0) { b = b.map(v => -v); d = -d; }
+    if (d > .9995) { const q = a.map((v, i) => v + (b[i] - v) * t), n = Math.hypot(...q); return q.map(v => v / n); }
+    const th = Math.acos(d), s = Math.sin(th), wa = Math.sin((1 - t) * th) / s, wb = Math.sin(t * th) / s;
+    return a.map((v, i) => v * wa + b[i] * wb);
+  };
+  // W3C device orientation is intrinsic Z-X'-Y'' (alpha, beta, gamma); then turn the frame to match the screen
+  function orient(e) {
+    const z = [Math.cos(e.alpha * D), 0, 0, Math.sin(e.alpha * D)], x = [Math.cos(e.beta * D), Math.sin(e.beta * D), 0, 0], y = [Math.cos(e.gamma * D), 0, Math.sin(e.gamma * D), 0];
+    const sa = (screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0;
+    return qmul(qmul(qmul(z, x), y), [Math.cos(-sa * D), 0, 0, Math.sin(-sa * D)]);
+  }
   let rest = null, tilting = false;
   function onTilt(e) {
-    if (e.beta == null || e.gamma == null) return;
-    const a = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-    let gx = e.gamma, gy = e.beta;
-    if (a === 90) { gx = e.beta; gy = -e.gamma; } else if (a === -90 || a === 270) { gx = -e.beta; gy = e.gamma; } else if (a === 180) { gx = -e.gamma; gy = -e.beta; }
-    if (!rest) rest = { x: gx, y: gy };
-    rest.x += (gx - rest.x) * .01; rest.y += (gy - rest.y) * .01;
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    const now = orient(e);
+    if (!rest) rest = now;
+    let r = qmul(qconj(rest), now); if (r[0] < 0) r = r.map(v => -v);
+    const ang = 2 * Math.acos(Math.min(1, r[0])) * 180 / Math.PI;
+    if (ang > CLUTCH) { rest = slerp(rest, now, 1 - CLUTCH / ang); r = qmul(qconj(rest), now); if (r[0] < 0) r = r.map(v => -v); }
+    // small-angle rotation about the screen's x axis (tip) and y axis (turn), in degrees
+    const pitch = 2 * r[1] * 180 / Math.PI, yaw = 2 * r[2] * 180 / Math.PI;
     if (drag) return;
-    tx = Math.max(-1, Math.min(1, (gx - rest.x) / 15)); ty = Math.max(-1, Math.min(1, (gy - rest.y) / 15));
-    if (!tilting && Math.abs(gx - rest.x) + Math.abs(gy - rest.y) > 1) { tilting = true; touched = true; }
+    tx = Math.max(-1, Math.min(1, yaw / RANGE)); ty = Math.max(-1, Math.min(1, pitch / RANGE));
+    if (!tilting && Math.abs(yaw) + Math.abs(pitch) > 1) { tilting = true; touched = true; }
   }
+  // turning the phone sideways changes the screen's axes: start again from the new posture
+  addEventListener('orientationchange', () => { rest = null; });
   // Must run from a tap or click: iOS only grants motion access from a user gesture.
   async function startTilt() {
     if (!touch || typeof DeviceOrientationEvent === 'undefined') return;
