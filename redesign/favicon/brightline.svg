@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0a0a09"/><path d="M8 17V8H17" fill="none" stroke="#ebe8e1" stroke-width="2.6"/><path d="M56 17V8H47" fill="none" stroke="#ebe8e1" stroke-width="2.6"/><path d="M8 47V56H17" fill="none" stroke="#ebe8e1" stroke-width="2.6"/><path d="M56 47V56H47" fill="none" stroke="#ebe8e1" stroke-width="2.6"/>
+      <clipPath id="bl"><rect x="0" y="20" width="64" height="64"/></clipPath>
+  <polyline points="15,13.6 23.5,45 32,19.88 40.5,45 49,13.6" fill="none" stroke="#ebe8e1" stroke-width="6.4" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#bl)"/></svg>

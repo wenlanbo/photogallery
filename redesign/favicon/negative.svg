@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#c8682f"/><clipPath id="ng"><rect x="0" y="15" width="64" height="64"/></clipPath>
+  <polyline points="10,7 21,50 32,15.6 43,50 54,7" fill="none" stroke="#170e08" stroke-width="8" stroke-linejoin="miter" stroke-miterlimit="10" clip-path="url(#ng)"/></svg>
